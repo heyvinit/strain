@@ -45,6 +45,26 @@ export default function UpcomingRaceForm({ onSave }: { onSave: (race: UpcomingRa
   const results = search ? search.events : events && !text ? events.suggestedEvents() : []
   const heading = !text ? 'Popular races' : search?.guess ? 'Did you mean' : ''
 
+  // Few or no matches in our own list: look further afield
+  const wider = search && text.length >= 4 && (search.guess || search.total < 6) ? text : ''
+  const [far, setFar] = useState<{ for: string; events: RaceEvent[] }>({ for: '', events: [] })
+  useEffect(() => {
+    if (!wider) return
+    const stop = new AbortController()
+    const wait = setTimeout(async () => {
+      try {
+        const json = await (await fetch(`/api/event/search?q=${encodeURIComponent(wider)}`, { signal: stop.signal })).json()
+        setFar({ for: wider, events: json.events ?? [] })
+      } catch {
+        if (!stop.signal.aborted) setFar({ for: wider, events: [] })
+      }
+    }, 400)
+    return () => { clearTimeout(wait); stop.abort() }
+  }, [wider])
+  const looking = wider !== '' && far.for !== wider
+  const others = wider && !looking ? far.events.filter(e => !results.some(r => r.name === e.name && r.date === e.date)) : []
+  const count = results.length + others.length
+
   async function readLink() {
     const known = events?.eventByUrl(text)
     if (known) { setPicked({ event: known, fromLink: false }); return }
@@ -84,7 +104,7 @@ export default function UpcomingRaceForm({ onSave }: { onSave: (race: UpcomingRa
         e.preventDefault()
         if (reading) return
         if (isLink) readLink()
-        else if (text && results[0]) setPicked({ event: results[0], fromLink: false })
+        else if (text && (results[0] ?? others[0])) setPicked({ event: results[0] ?? others[0], fromLink: false })
       }}
     >
       <label htmlFor="race-search" className="mb-2 block px-1 text-sm font-semibold text-[#111]">Which race are you running?</label>
@@ -112,31 +132,21 @@ export default function UpcomingRaceForm({ onSave }: { onSave: (race: UpcomingRa
         <>
           {heading && results.length > 0 && <p className="mt-6 mb-2 px-1 text-xs font-semibold text-[#666]">{heading}</p>}
           {results.length > 0 && (
-            <ul className={`flex flex-col overflow-hidden rounded-3xl border border-[#EBEBEB] bg-white p-1 ${heading ? '' : 'mt-3'}`}>
-              {results.map(event => (
-                <li key={event.id}>
-                  <button
-                    type="button"
-                    onClick={() => setPicked({ event, fromLink: false })}
-                    className="flex min-h-16 w-full items-center gap-3 rounded-[20px] px-3 py-2 text-left outline-none hover:bg-[#F5F5F5] focus-visible:bg-[#F5F5F5]"
-                  >
-                    <RaceLogo src={event.logo} className="h-12 w-16 border border-[#EBEBEB]" />
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold text-[#111]">{event.name}</span>
-                      <span className="block text-xs text-[#666]">{when(event)} · {event.city}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <EventList events={results} onPick={event => setPicked({ event, fromLink: false })} className={heading ? '' : 'mt-3'} />
           )}
           {search && search.total > results.length && (
             <button type="button" onClick={() => setShowAll(text)} className="mt-3 h-12 w-full rounded-2xl border border-[#EBEBEB] bg-white text-sm font-semibold text-[#111]">
               Show all {search.total} races
             </button>
           )}
-          <p role="status" className="sr-only">{text && events ? `${search?.guess && results.length ? 'Did you mean: ' : ''}${results.length} ${results.length === 1 ? 'race' : 'races'} found` : ''}</p>
-          {text && events && results.length === 0 && (
+          {others.length > 0 && (
+            <>
+              <p className="mt-6 mb-2 px-1 text-xs font-semibold text-[#666]">{results.length ? 'More races' : 'Races on RunSignup'}</p>
+              <EventList events={others} onPick={event => setPicked({ event, fromLink: false })} />
+            </>
+          )}
+          <p role="status" className="sr-only">{text && events ? `${search?.guess && results.length ? 'Did you mean: ' : ''}${count} ${count === 1 ? 'race' : 'races'} found` : ''}</p>
+          {text && events && count === 0 && !looking && (
             <p className="mt-3 rounded-3xl border border-[#EBEBEB] bg-white p-5 text-sm text-[#666]">
               <span className="block font-semibold text-[#111]">We don’t have that race yet</span>
               Paste its event link above and we’ll read the details for you.
@@ -151,11 +161,34 @@ export default function UpcomingRaceForm({ onSave }: { onSave: (race: UpcomingRa
   )
 }
 
+function EventList({ events, onPick, className = '' }: { events: RaceEvent[]; onPick: (event: RaceEvent) => void; className?: string }) {
+  return (
+    <ul className={`flex flex-col overflow-hidden rounded-3xl border border-[#EBEBEB] bg-white p-1 ${className}`}>
+      {events.map(event => (
+        <li key={event.id}>
+          <button
+            type="button"
+            onClick={() => onPick(event)}
+            className="flex min-h-16 w-full items-center gap-3 rounded-[20px] px-3 py-2 text-left outline-none hover:bg-[#F5F5F5] focus-visible:bg-[#F5F5F5]"
+          >
+            <RaceLogo src={event.logo} className="h-12 w-16 border border-[#EBEBEB]" />
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold break-words text-[#111]">{event.name}</span>
+              <span className="block text-xs text-[#666]">{[when(event), event.city].filter(Boolean).join(' · ')}</span>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 const OTHER: EventCategory = { label: 'Other', value: '' }
 
-function when({ date, end }: Pick<RaceEvent, 'date' | 'end'>): string {
+function when({ date, end, unconfirmed }: Pick<RaceEvent, 'date' | 'end' | 'unconfirmed'>): string {
   if (!date) return 'Date to be announced'
   const year = date.slice(0, 4)
+  if (unconfirmed) return `${formatDate(date)} ${year}, to be confirmed`
   return end ? `${formatDate(date)} to ${formatDate(end)} ${year}` : `${formatDate(date)} ${year}`
 }
 
@@ -176,7 +209,7 @@ function PickedRace({ event, fromLink, days, onBack, onSave }: {
   const [bib, setBib] = useState('')
   const { saving, error, setError, save } = useSave(onSave)
 
-  const askDate = fromLink || !event.date
+  const askDate = fromLink || !event.date || event.unconfirmed
   const date = askDate ? typedDate : category?.date ?? (day || event.date!)
   // A page may leave a distance out, so a link always allows another one
   const options = fromLink && event.categories.length > 0 ? [...event.categories, OTHER] : event.categories
@@ -191,7 +224,7 @@ function PickedRace({ event, fromLink, days, onBack, onSave }: {
     save({
       raceName: year && !/\b20\d\d\b/.test(name) ? `${name.trim()} ${year}` : name.trim(),
       raceDate: date, sport: event.sport, distance, bibNumber: bib.trim(),
-      city: event.city, country: event.country, result_url: event.url,
+      city: event.city, country: event.country, result_url: event.url || null,
     })
   }
 
@@ -202,8 +235,8 @@ function PickedRace({ event, fromLink, days, onBack, onSave }: {
         <div className="flex items-center gap-4">
           <RaceLogo src={event.logo} className="h-20 w-28 border border-[#EBEBEB]" />
           <div className="min-w-0">
-            <h2 className="text-lg leading-6 font-semibold text-balance text-[#111]">{event.name}</h2>
-            <p className="mt-1 text-sm text-[#666]">{category?.date ? formatDate(category.date, 'long') : event.end || !event.date ? when(event) : formatDate(event.date, 'long')}</p>
+            <h2 className="text-lg leading-6 font-semibold text-balance [overflow-wrap:anywhere] text-[#111]">{event.name}</h2>
+            <p className="mt-1 text-sm text-[#666]">{category?.date ? formatDate(category.date, 'long') : event.end || !event.date || event.unconfirmed ? when(event) : formatDate(event.date, 'long')}</p>
             <p className="text-sm text-[#666]">{[...new Set([event.city, event.country])].filter(Boolean).join(', ')}</p>
           </div>
         </div>
@@ -214,6 +247,7 @@ function PickedRace({ event, fromLink, days, onBack, onSave }: {
             <Field label="Race name" value={name} onChange={setName} />
           </>
         )}
+        {event.unconfirmed && <p className="rounded-2xl bg-[#FFF5F2] px-4 py-3 text-sm text-[#B33400]">We couldn’t confirm this date with the organiser. Check it before you add the race.</p>}
         {askDate && <Field label={fromLink ? 'Race date' : 'Race date, if you know it'} type="date" value={typedDate} onChange={setTypedDate} optional />}
 
         {options.length > 1 && (

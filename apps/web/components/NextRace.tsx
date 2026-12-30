@@ -5,7 +5,7 @@ import { ButtonLink } from '@/components/base/buttons/button'
 import type { DbUserRace } from '@/lib/supabase'
 import { normalizeUrl } from '@/lib/links'
 import { daysUntil, distanceLabel, formatDate, raceImage } from '@/lib/races'
-import { raceLogo } from '@/lib/events'
+import { raceLogo } from '@/lib/events/logo'
 import CalendarButton from './CalendarButton'
 import RaceLogo from './RaceLogo'
 

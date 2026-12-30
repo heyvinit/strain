@@ -27,11 +27,15 @@ export const SHORT_FORMS: Record<string, string> = {
 }
 
 const CITY_FORMS: Record<string, string> = {
-  bengaluru: 'BLR Bangalore Banglore', noida: 'Delhi NCR', chennai: 'Madras', ahmedabad: 'Amdavad AMD Gujarat',
+  bengaluru: 'BLR Bangalore Banglore', noida: 'Delhi NCR', chennai: 'Madras', ahmedabad: 'Amdavad AMD Gujarat', gurugram: 'Gurgaon Delhi NCR', 'greater noida': 'Delhi NCR', ghaziabad: 'Delhi NCR', faridabad: 'Delhi NCR',
+  'new delhi': 'Dilli', mumbai: 'Bombay', 'navi mumbai': 'Bombay', kolkata: 'Calcutta', mysuru: 'Mysore', mangaluru: 'Mangalore', kochi: 'Cochin Ernakulam Kerala',
+  kozhikode: 'Calicut Kerala', thiruvananthapuram: 'Trivandrum TVM Kerala', visakhapatnam: 'Vizag', puducherry: 'Pondicherry Pondy', belagavi: 'Belgaum',
+  'chhatrapati sambhajinagar': 'Aurangabad', prayagraj: 'Allahabad', shimla: 'Simla Himachal', manali: 'Himachal', leh: 'Ladakh', ooty: 'Udhagamandalam Nilgiris',
+  panaji: 'Goa Panjim', coorg: 'Kodagu Madikeri', shillong: 'Meghalaya', gangtok: 'Sikkim', hyderabad: 'HYD Telangana', pune: 'Poona', vadodara: 'Baroda',
   london: 'LDN', 'new york': 'NYC', singapore: 'SG SIN', 'hong kong': 'HK', bangkok: 'BKK', 'los angeles': 'LA',
 }
 
-const SPORT_FORMS: Record<string, string> = { hyrox: 'hirox hyrocks hirocks hyroks highrox', hybrid: 'yodha yodhha yoddah fitness hybrid', triathlon: 'tri triathlon IM', swimming: 'swimming swimmer open water OWS', ocr: 'OCR DC obstacle course mud devilslayer' }
+const SPORT_FORMS: Record<string, string> = { hyrox: 'hirox hyrocks hirocks hyroks highrox', hybrid: 'yodha yodhha yoddah fitness hybrid', triathlon: 'tri triathlon IM', swimming: 'swimming swimmer open water OWS', cycling: 'cycling cycle cyclothon bike ride', ocr: 'OCR DC obstacle course mud devilslayer' }
 
 const SKIP = new Set(['the', 'in', 'of', 'at', 'to', 'a', 'and', 'race', 'event'])
 

@@ -63,7 +63,7 @@ export default function RaceFinder({ initial }: { initial: RaceEvent[] }) {
                   <span className="min-w-0 flex-1">
                     <span className="line-clamp-2 text-body-2-semibold">{event.name}</span>
                     <span className="line-clamp-2 text-body-regular text-text-secondary">
-                      {event.date ? `${formatDate(event.date)} ${event.date.slice(0, 4)}` : 'Date to be announced'} · {event.city}
+                      {[event.date ? `${formatDate(event.date)} ${event.date.slice(0, 4)}${event.unconfirmed ? ', to be confirmed' : ''}` : 'Date to be announced', event.city].filter(Boolean).join(' · ')}
                     </span>
                   </span>
                   <RiAddLine className="size-5 shrink-0 text-text-secondary" aria-hidden />

@@ -1,10 +1,12 @@
-import type { DbUserRace, SportType } from '../supabase'
+import type { SportType } from '../supabase'
 import { daysUntil } from '../races'
 import races from './races.json'
-import { indexEvent, match, words } from './search'
+import more from './more.json'
+import { indexEvent, match, plain } from './search'
 
 // Official races people can add by name. Dates come from each organiser's own
 // site or announcement; a null date means the organiser hasn't published one.
+// Pages that only show a race's logo should import ./logo, which is far smaller.
 
 export interface EventCategory {
   label: string
@@ -27,12 +29,41 @@ export interface RaceEvent {
   end?: string
   categories: EventCategory[]
   aliases?: string
+  /** Only one calendar gives this date, so people are asked to check it. */
+  unconfirmed?: boolean
 }
 
-export const EVENTS = races as RaceEvent[]
-const SUGGESTED = ['tata-mumbai-marathon', 'new-delhi-marathon', 'hyrox-bengaluru', 'tcs-world-10k', 'ladakh-marathon', 'berlin-marathon']
+/** One line of more.json; 0 stands for the usual value, and trailing ones are left off. */
+type Row = [id: string | 0, name: string, city: string, country?: string | 0, sport?: SportType | 0, date?: string | 0, end?: string | 0,
+  distances?: string | 0, url?: string | 0, logo?: string | 0, aliases?: string | 0, unconfirmed?: 0 | 1]
 
-const nameKey = (s: string) => words(s).filter(w => !/^20\d\d$/.test(w)).join(' ')
+const slug = (s: string) => plain(s).replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+/** "42" is a marathon, "15" is 15K, and "Name=value@day" spells out the rest. */
+function category(text: string, sport: SportType): EventCategory {
+  const [label, rest] = text.split('=')
+  if (rest) {
+    const [value, date] = rest.split('@')
+    return { label, value, ...(date && { date }) }
+  }
+  if (sport === 'running' && text === '42') return { label: 'Marathon', value: 'Marathon (42.2km)' }
+  if (sport === 'running' && text === '21') return { label: 'Half marathon', value: 'Half Marathon (21.1km)' }
+  return { label: `${text}K`, value: `${text}K` }
+}
+
+function fromRow([id, name, city, country, sport, date, end, distances, url, logo, aliases, unconfirmed]: Row): RaceEvent {
+  const kind = sport || 'running'
+  return {
+    id: id || slug(name), name, city, country: country || 'India', sport: kind, url: url || '', date: date || null,
+    categories: distances ? distances.split('|').map(d => category(d, kind)) : [],
+    ...(end && { end }), ...(logo && { logo }), ...(aliases && { aliases }), ...(unconfirmed && { unconfirmed: true }),
+  }
+}
+
+export const EVENTS: RaceEvent[] = [...races as RaceEvent[], ...(more as Row[]).map(fromRow)]
+/** The best-known races, which come first when several match equally well. */
+const MAJOR = new Set((races as RaceEvent[]).map(e => e.id))
+const SUGGESTED = ['tata-mumbai-marathon', 'new-delhi-marathon', 'hyrox-bengaluru', 'tcs-world-10k', 'ladakh-marathon', 'berlin-marathon']
 
 /** An edition that has been run has no known date until the next one is published. */
 function current(event: RaceEvent, now: Date): RaceEvent {
@@ -47,7 +78,7 @@ export function searchEvents(query: string, limit = 6, now = new Date()): { even
   const { hits, guess } = match(INDEX, query)
   const events = hits
     .map(({ event, score }) => ({ event: current(event, now), score }))
-    .sort((a, b) => b.score - a.score || (a.event.date ?? '9999').localeCompare(b.event.date ?? '9999'))
+    .sort((a, b) => b.score - a.score || Number(MAJOR.has(b.event.id)) - Number(MAJOR.has(a.event.id)) || (a.event.date ?? '9999').localeCompare(b.event.date ?? '9999'))
     .slice(0, limit)
     .map(r => r.event)
   return { events, total: hits.length, guess }
@@ -57,7 +88,16 @@ export function suggestedEvents(now = new Date()): RaceEvent[] {
   return SUGGESTED.flatMap(id => EVENTS.filter(e => e.id === id)).map(e => current(e, now)).filter(e => e.date).slice(0, 4)
 }
 
-const SHARED_SITES = /(^|\.)(hyrox\.com|ironman\.com|oceanmanswim\.com|devilscircuit\.com|theyoddharace\.com)$/
+const hostOf = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, '') } catch { return '' } }
+
+/** Organisers and sign-up sites behind several races, where the address alone doesn't say which. */
+const SHARED_SITES = new Set(['runsignup.com'])
+const seen = new Set<string>()
+for (const { url } of EVENTS) {
+  const host = hostOf(url)
+  if (seen.has(host)) SHARED_SITES.add(host)
+  seen.add(host)
+}
 
 /** The race a pasted link belongs to, if it is one we know. */
 export function eventByUrl(raw: string, now = new Date()): RaceEvent | null {
@@ -65,20 +105,14 @@ export function eventByUrl(raw: string, now = new Date()): RaceEvent | null {
     try {
       const url = new URL(/^https?:/i.test(s) ? s : `https://${s}`)
       const host = url.hostname.replace(/^www\./, '')
-      return SHARED_SITES.test(host) ? host + url.pathname.replace(/\/$/, '') : host
+      const path = url.pathname.replace(/\/$/, '')
+      // The front page of a shared site isn't any one race
+      return SHARED_SITES.has(host) ? path && host + path : host
     } catch { return null }
   }
   const wanted = site(raw)
   const found = wanted && EVENTS.find(e => site(e.url) === wanted)
   return found ? current(found, now) : null
-}
-
-const LOGOS = new Map(EVENTS.map(e => [nameKey(e.name), e.logo]))
-
-/** The race's own logo, matched by name so races typed by hand get one too. */
-export function raceLogo(race: Pick<DbUserRace, 'race_name' | 'sport'>): string | undefined {
-  return LOGOS.get(nameKey(race.race_name)) 
-    ?? (race.sport === 'hyrox' ? '/events/hyrox.webp' : /\byoddha race\b/i.test(race.race_name) ? '/events/yoddha.webp' : /\bocean\s?man\b/i.test(race.race_name) ? '/events/oceanman.webp' : /\bdevil'?s circuit\b/i.test(race.race_name) ? '/events/devils-circuit.webp' : undefined)
 }
 
 /** Every day of a multi-day event, so people can pick the one they race on. */

@@ -6,6 +6,11 @@ import type { RaceEvent } from '../events'
 
 const STS = 'https://sportstimingsolutions.in/results'
 
+const IFINISH = 'https://ifinish.in/eventresult/result-'
+const TUFFMAN = 'https://www.tuffmanindia.com/results.html'
+const HELL = 'https://thehellrace.com/the-hell-race'
+const BERGMAN = 'https://bergmantri.com/results'
+
 const PAGES: Record<string, [latest: string, years?: string]> = {
   'tata-mumbai-marathon': [STS],
   'delhi-half': [STS],
@@ -16,6 +21,34 @@ const PAGES: Record<string, [latest: string, years?: string]> = {
   'chennai-marathon': ['https://www.thechennaimarathon.com/results.html'],
   'new-delhi-marathon': [STS],
   'kaveri-trail': ['https://app.racetime.in/results/list?race=kaveri-trail-marathon-2024', 'https://kaveritrailmarathon.com/'],
+  'tuffman-half-marathon-delhi': [`${IFINISH}Tuffman-Half-Marathon-Delhi-2026`, TUFFMAN],
+  'tuffman-shimla-ultra-half-marathon-mashobra': [`${IFINISH}Tuffman%20Shimla%20Ultra%20%26%20Half%20Marathon%20Mashobra%20(10th%20Edition)`, TUFFMAN],
+  'tuffman-gurugram-half-marathon': [`${IFINISH}Tuffman-Gurugram-Half-Marathon-2026`, TUFFMAN],
+  'tuffman-24-hours-stadium-run-new-delhi': [`${IFINISH}Tuffman-24-Hours-Stadium-Run-New-Delhi-2026`, TUFFMAN],
+  'tuffman-bengaluru-half-marathon': [`${IFINISH}Tuffman-Bengaluru-Half-Marathon-2026`, TUFFMAN],
+  'tuffman-global-10k-new-delhi': [`${IFINISH}Tuffman-Global-10K-New-Delhi`, TUFFMAN],
+  'tuffman-chandigarh-half-marathon': [`${IFINISH}Tuffman-Chandigarh-Half-Marathon-2025`, TUFFMAN],
+  'tuffman-beach-ultra-half-marathon-goa': [`${IFINISH}Tuffman-Beach-Ultra-and-Half-Marathon-Goa-2024`, TUFFMAN],
+  'tuffman-kasauli-hills-half-marathon': [`${IFINISH}Tuffman-Kasauli-Hills-Half-Marathon-2023`, TUFFMAN],
+  'tuffman-jaipur-10k': [`${IFINISH}Tuffman-Jaipur-10K-2nd-Edition`, TUFFMAN],
+  'tuffman-island-ultra-half-marathon-andaman': [`${IFINISH}TUFFMAN-ISLAND-ULTRA-AND-HALF-MARATHON-ANDAMAN-2024`, TUFFMAN],
+  'tuffman-tri-113-chandigarh': [TUFFMAN],
+  'tuffman-leh-ultra': [TUFFMAN],
+  'tuffman-manali-ultra': [TUFFMAN],
+  'tuffman-jaisalmer-desert-ultra': [TUFFMAN],
+  'bergman-triathlon-ozar-pune': [BERGMAN],
+  'bergman-triathlon-bengaluru': [BERGMAN],
+  'bergman-triathlon-kolhapur': [BERGMAN],
+  'bergman-triathlon-mysuru': [BERGMAN],
+  'red-stone-ultra': [`${HELL}/red-stone-ultra/rsu-2025-results/`],
+  'the-buddha-trails': [`${HELL}/the-buddha-trails/the-buddha-trails-2025-results/`],
+  'bir-running-festival': [`${HELL}/bir-running-festival/bir-running-festival-2025-results/`],
+  'great-himalayan-running-festival': [`${HELL}/great-himalayan-running-festival/results/`],
+  'solang-skyultra': [`${HELL}/solang-sky-ultra/results/`],
+  'goa-ultra': [`${IFINISH}HELL%20RACE%20GOA%20ULTRA%202026`],
+  'malnad-ultra': ['https://myraceindia.com/overall/2026/Tekion%20Malnad%20Ultra%202026'],
+  'tour-of-thekkady': ['https://www.tourofthekkady.com/result2025'],
+  'hcl-cyclothon-noida': ['https://hclcyclothon.com/noida-result-2026/'],
   'dubai-marathon': ['https://dubai.r.mikatiming.de/2026/', 'https://www.dubaimarathon.org/results-2026/'],
   'abu-dhabi-marathon': ['https://www.adnocabudhabimarathon.com/marathon/results/'],
   'hong-kong-marathon': ['https://www.hkmarathon.com/previous-results-and-certificates'],
@@ -39,11 +72,60 @@ const PAGES: Record<string, [latest: string, years?: string]> = {
   'comrades-marathon': ['https://results.finishtime.co.za/series.aspx?CId=35&RId=30204', 'https://comrades.com/race-info/historical-results'],
 }
 
+/** UTMB World Series sites that keep results somewhere other than /runners/results; empty when they have no such page. */
+const UTMB: Record<string, string> = {
+  dajingmen: '',
+  mallorca: '',
+  mogan: '',
+  'mount-yun': '',
+  quito: '',
+  shudao: '',
+  tenerife: '',
+  valdaran: '',
+  xiamen: '',
+  xtrail: '',
+  verbier: 'race-results',
+  eiger: 'races-info/runners/results',
+  julianalps: 'races-runners/results',
+  transjeju: 'races-runners/results',
+  alsace: 'races-runners/runners/results',
+  istria: 'races-runners/runners/results',
+  lavaredo: 'races-runners/runners/results',
+  mozart: 'races-runners/runners/results',
+  mut: 'races-runners/runners/results',
+  'puerto-vallarta': 'races-runners/runners/results',
+  translantau: 'races-runners/runners/results',
+  amazean: 'results',
+  aspensnowmass: 'results',
+  chattanooga: 'results',
+  chiangmai: 'results',
+  desertrats: 'results',
+  eryri: 'results',
+  gauja: 'results',
+  grindstone: 'results',
+  kodiak: 'results',
+  montblanc: 'results',
+  nice: 'results',
+  pacifictrails: 'results',
+  paraty: 'results',
+  rothrock: 'results',
+  'saint-jacques': 'results',
+  snowbasin: 'results',
+  speedgoat: 'results',
+  whistler: 'results',
+  wildstrubel: 'results',
+}
+
 /** Empty when we don't know of a page with everyone's results (Ladakh only publishes its top ten). Never the race's homepage. */
 export function resultPages(event: RaceEvent): { url?: string; years?: string } {
   if (event.sport === 'hyrox') return { url: 'https://results.hyrox.com/' }
   if (/(^|\.)ironman\.com\/races\/[\w-]+$/.test(event.url.replace(/^https:\/\//, ''))) return { url: `${event.url}/results` }
   if (event.url.includes('oceanmanswim.com')) return { url: 'https://results.oceanmanswim.com/eventos' }
+  const utmb = event.url.match(/^https:\/\/([\w-]+)\.utmb\.world$/)?.[1]
+  if (utmb) {
+    const path = UTMB[utmb] ?? 'runners/results'
+    return path ? { url: `${event.url}/${path}` } : {}
+  }
   const [url, years] = PAGES[event.id] ?? []
   return { url, years }
 }

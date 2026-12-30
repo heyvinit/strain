@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { CheckCircle2, Plus } from 'lucide-react'
 import RaceLogo from '@/components/RaceLogo'
-import { raceLogo } from '@/lib/events'
+import { raceLogo } from '@/lib/events/logo'
 import type { DbUserRace } from '@/lib/supabase'
 
 export interface Added {
