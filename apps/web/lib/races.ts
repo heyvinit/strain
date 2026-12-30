@@ -26,6 +26,14 @@ const DISTANCE_LABELS: Record<Exclude<DistanceKey, 'other'>, string> = {
   fm: 'Marathon', hm: 'Half marathon', '10k': '10K', '5k': '5K',
 }
 
+/** Any other measured distance: "50 KM", "Ultra 50K", "50 mi". Needs a unit, so "3 Hr" isn't one. */
+function measuredDistance(distance: string): { km: number; label: string } | null {
+  const m = distance.match(/(\d+(?:\.\d+)?)\s*(km|k|miles?|mi)\b/i)
+  if (!m || Number(m[1]) <= 0) return null
+  const n = Number(m[1])
+  return /^mi/i.test(m[2]) ? { km: n * 1.60934, label: `${n} mi` } : { km: n, label: `${n}K` }
+}
+
 export const SPORT_LABELS: Record<SportType, string> = {
   running: 'Running', hyrox: 'Hyrox', triathlon: 'Triathlon', ocr: 'OCR', cycling: 'Cycling', other: 'Other',
 }
@@ -33,7 +41,7 @@ export const SPORT_LABELS: Record<SportType, string> = {
 export function distanceLabel(race: Pick<DbUserRace, 'sport' | 'distance'>): string {
   if (!race.sport || race.sport === 'running') {
     const key = distanceKey(race.distance)
-    return key === 'other' ? race.distance : DISTANCE_LABELS[key]
+    return key === 'other' ? measuredDistance(race.distance)?.label ?? race.distance : DISTANCE_LABELS[key]
   }
   if (race.sport === 'hyrox') return `Hyrox ${race.distance}`
   if (race.sport === 'triathlon') return triathlonFormat(race.distance) ?? race.distance
@@ -74,12 +82,21 @@ export interface PersonalBest {
   race: DbUserRace
 }
 
-const PB_ORDER = ['fm', 'hm', '10k', '5k', 'hyrox', 'tri:Full Ironman', 'tri:Ironman 70.3', 'tri:Olympic tri', 'tri:Sprint tri']
+const RUN_KM: Record<Exclude<DistanceKey, 'other'>, number> = { fm: 42.2, hm: 21.1, '10k': 10, '5k': 5 }
+const PB_ORDER = ['hyrox', 'tri:Full Ironman', 'tri:Ironman 70.3', 'tri:Olympic tri', 'tri:Sprint tri']
+
+/** Runs first, longest to shortest, then Hyrox and triathlon. */
+function pbRank(key: string): number {
+  if (key.startsWith('run:')) return -Number(key.slice(4))
+  return key in RUN_KM ? -RUN_KM[key as keyof typeof RUN_KM] : 1 + PB_ORDER.indexOf(key)
+}
 
 function pbKey(race: DbUserRace): { key: string; label: string } | null {
   if (!race.sport || race.sport === 'running') {
     const key = distanceKey(race.distance)
-    return key === 'other' ? null : { key, label: DISTANCE_LABELS[key] }
+    if (key !== 'other') return { key, label: DISTANCE_LABELS[key] }
+    const run = measuredDistance(race.distance)
+    return run && { key: `run:${run.km.toFixed(1)}`, label: run.label }
   }
   if (race.sport === 'hyrox') return { key: 'hyrox', label: 'Hyrox' }
   if (race.sport === 'triathlon') {
@@ -100,7 +117,7 @@ export function personalBests(races: DbUserRace[]): PersonalBest[] {
       best.set(slot.key, { ...slot, race })
     }
   }
-  return [...best.values()].sort((a, b) => PB_ORDER.indexOf(a.key) - PB_ORDER.indexOf(b.key))
+  return [...best.values()].sort((a, b) => pbRank(a.key) - pbRank(b.key))
 }
 
 // ─── Dates ────────────────────────────────────────────────────────────────────
