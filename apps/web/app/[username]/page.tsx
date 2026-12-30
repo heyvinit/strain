@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { supabaseAdmin } from '@/lib/supabase'
 import type { DbUser } from '@/lib/supabase'
 import { notFound } from 'next/navigation'
@@ -5,15 +6,18 @@ import type { Metadata } from 'next'
 import AthletePage from '@/components/AthletePage'
 import { qrToSvg } from '@/lib/qr'
 
+// Shared by the metadata and the page, so each visit looks the athlete up once.
+const getAthlete = cache(async (username: string) => {
+  const { data } = await supabaseAdmin
+    .from('users').select('*').eq('username', username).single<DbUser>()
+  return data
+})
+
 // ─── Metadata ──────────────────────────────────────────────────────────────────
 
 export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
   const { username } = await params
-  const { data: user } = await supabaseAdmin
-    .from('users')
-    .select('name')
-    .eq('username', username)
-    .single<DbUser>()
+  const user = await getAthlete(username)
 
   if (!user) return { title: 'Athlete page | myrace.fyi' }
   return {
@@ -36,8 +40,7 @@ export default async function PublicAthletePage({ params, searchParams }: {
   const { username } = await params
   const { from } = await searchParams
 
-  const { data: user } = await supabaseAdmin
-    .from('users').select('*').eq('username', username).single<DbUser>()
+  const user = await getAthlete(username)
   if (!user) notFound()
 
   const [{ data: races }, qrSvg] = await Promise.all([

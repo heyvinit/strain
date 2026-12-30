@@ -34,20 +34,6 @@ async function compressImage(file: File): Promise<Blob> {
   })
 }
 
-/** Return a cropped thumbnail URL via Supabase image transform API.
- *  Width AND height are required so Supabase actually crops to that exact box.
- *  Without height it only resizes proportionally → portrait photos look zoomed. */
-function thumbSrc(url: string, width = 300, height = 300): string {
-  const base = url.split('?')[0]
-  if (base.includes('/storage/v1/object/public/')) {
-    return (
-      base.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/') +
-      `?width=${width}&height=${height}&resize=cover&quality=75`
-    )
-  }
-  return url
-}
-
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function RacePhotoGallery({
@@ -164,10 +150,10 @@ export default function RacePhotoGallery({
             }}
           >
             <NextImage
-              src={thumbSrc(photo.photo_url, 300, 300)}
+              src={photo.photo_url.split('?')[0]}
               alt=""
               fill
-              sizes="(max-width: 640px) 30vw, 120px"
+              sizes="(max-width: 640px) 30vw, 220px"
               style={{ objectFit: 'cover' }}
             />
             {photo.is_thumbnail && !readOnly && (
