@@ -85,7 +85,7 @@ export default function ResultFinder({ onBack, onPaste, onManual, onAdded }: Pro
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold break-words text-[#111]">{race.name}</span>
                   <span className="block text-xs text-[#666]">
-                    {race.source ? [race.date ? day(race.date) : race.when, race.city].filter(Boolean).join(' · ') : `Results on ${site(race.url!)}`}
+                    {race.source ? [race.date ? day(race.date) : race.when, race.city].filter(Boolean).join(' · ') : race.url ? `Results on ${site(race.url)}` : race.city}
                   </span>
                 </span>
                 <ChevronRight size={16} color="#666" className="shrink-0" aria-hidden />
@@ -137,18 +137,25 @@ function RaceCard({ race }: { race: PastRace }) {
   )
 }
 
-/** Results we can't search: open the organiser's page and bring the link back. */
+/** Results we can't search: open the page with the results search and bring the link back. */
 function TheirSite({ race, onBack, onPaste, onManual }: { race: PastRace } & Pick<Props, 'onBack' | 'onPaste' | 'onManual'>) {
   return (
     <div>
       <Back onClick={onBack} />
       <RaceCard race={race} />
-      <p className="mb-4 px-1 text-sm text-[#666]">
-        We can’t search this race for you. Find your result on {site(race.url!)}, copy its link, then paste it here.
-      </p>
+      {race.url ? (
+        <ol className="mb-4 flex list-decimal flex-col gap-1 pl-6 text-sm text-[#666]">
+          <li>Look up your name or bib on {site(race.url)}.</li>
+          <li>Open your result and copy its link.</li>
+          <li>Come back and paste it here.</li>
+        </ol>
+      ) : (
+        <p className="mb-4 px-1 text-sm text-[#666]">We don’t know of an online results page for this race. If you have a link to your result, paste it. If not, type it in.</p>
+      )}
       <div className="flex flex-col gap-2">
-        <a href={race.url} target="_blank" rel="noreferrer" className={PRIMARY}>Open {site(race.url!)} <ExternalLink size={15} aria-hidden /></a>
+        {race.url && <a href={race.url} target="_blank" rel="noreferrer" className={PRIMARY}>Find my result <ExternalLink size={15} aria-hidden /></a>}
         <button type="button" onClick={onPaste} className={PLAIN}>Paste my result link</button>
+        {race.years && <a href={race.years} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-center gap-1.5 text-sm font-semibold text-[#666]">Results from other years <ExternalLink size={14} aria-hidden /></a>}
         <button type="button" onClick={() => onManual(race.name)} className="min-h-12 text-sm font-semibold text-[#666]">Type it in myself</button>
       </div>
     </div>

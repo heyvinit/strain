@@ -4,6 +4,7 @@ import { indexEvent, match, plain, words } from '../events/search'
 import { distanceFrom } from '../parsers/text'
 import { parseYoddha } from '../parsers/yoddha'
 import type { RaceData } from '../types'
+import { resultPages } from './sites'
 
 // Finds past races, and a person's result in them, on the timing sites that let
 // us search. Others only get a link to their own results page.
@@ -21,6 +22,8 @@ export interface PastRace {
   city: string
   logo?: string
   url?: string
+  /** The page with the other years' results. */
+  years?: string
 }
 
 export interface Match {
@@ -94,12 +97,6 @@ async function nyrrRaces(query: string): Promise<PastRace[]> {
   }))
 }
 
-/** Where a race's results are when we can't search them ourselves. */
-const RESULTS_AT: Record<string, string> = Object.fromEntries(
-  ['tata-mumbai-marathon', 'delhi-half', 'tcs-world-10k', 'ladakh-marathon'].map(id => [id, 'https://sportstimingsolutions.in/results']),
-)
-const resultsSite = (e: RaceEvent) => RESULTS_AT[e.id] ?? (e.sport === 'hyrox' ? 'https://results.hyrox.com/' : e.url)
-
 const SPONSOR = new Set(['tata', 'tcs', 'bmw', 'wipro', 'the'])
 const isRace = (race: PastRace, event: RaceEvent) => {
   const name = new Set([...words(race.name), ...words(race.city)])
@@ -143,7 +140,7 @@ export async function findRaces(query: string, now = new Date()): Promise<PastRa
 
   if (unsure && races.length) return races
   const elsewhere = known.filter(e => !races.some(r => isRace(r, e)))
-    .map((e): PastRace => ({ id: e.id, name: e.name, date: '', city: e.city, logo: e.logo, url: resultsSite(e) }))
+    .map((e): PastRace => ({ id: e.id, name: e.name, date: '', city: e.city, logo: e.logo, ...resultPages(e) }))
   return [...races, ...elsewhere]
 }
 const isKnown = (race: PastRace, known: RaceEvent[]) => known.some(e => isRace(race, e))
