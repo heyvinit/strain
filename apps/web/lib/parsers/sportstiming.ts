@@ -9,9 +9,9 @@ const HEADERS = {
 }
 
 const DISTANCE_MAP: Record<string, string> = {
-  'marathon': '42.2 KM',
-  'full marathon': '42.2 KM',
+  // Checked in order, and "half marathon" also contains "marathon"
   'half marathon': '21.1 KM',
+  'marathon': '42.2 KM',
   '10k': '10 KM',
   'open 10k': '10 KM',
   '5k': '5 KM',

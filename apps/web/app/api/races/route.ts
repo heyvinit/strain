@@ -8,7 +8,7 @@ export async function GET() {
 
   const { data: races, error } = await supabaseAdmin
     .from('user_races')
-    .select('id, race_name, race_date, distance, sport, net_time, status')
+    .select('id, race_name, race_date, distance, sport, net_time, status, result_url')
     .eq('user_id', session.user.userId)
     .eq('status', 'completed')
     .order('race_date', { ascending: false })

@@ -10,7 +10,7 @@ import type { RaceData } from '../types'
  */
 
 const TIME = /(?<![\d:])(\d{1,2}:[0-5]\d:[0-5]\d)(?![\d:])/
-const SHORT_TIME = /(?<![\d:])([1-9]?\d:[0-5]\d)(?![\d:])/
+const SHORT_TIME = /(?<![\d:])([0-5]?\d:[0-5]\d)(?![\d:])/
 const RACE_WORD = /marathon|\brun\b|\brace\b|triathlon|duathlon|hyrox|ironman|\bultra\b|\btrail\b|\b\d{1,3}\s?k(m)?\b|\b20\d\d\b/i
 const NOT_A_NAME = /\b(result|detail|certificate|share|search|event|home|back|skip|video|live|feed|lookup|filter|menu|split|analysis|dashboard|leaderboard|gallery|download|login|sign|official|time|rank|about|contact|finish|member|team|cookie|privacy|overall|gender|male|female|division|category|timing|content|photo|track|tracking|participant|results|details|photos|events|splits)\b/i
 
@@ -48,12 +48,25 @@ export function htmlToLines($: CheerioAPI): string[] {
   return lines
 }
 
-function distanceFrom(text: string): string {
+export function distanceFrom(text: string): string {
   if (/half[\s-]*marathon/i.test(text)) return '21.1 KM'
   const m = text.match(/(?<![\d.])(\d{1,3}(?:\.\d+)?)\s*(km|kms|k|kilomet(?:er|re)s?|mi|miles?)\b/i)
   if (m) return `${Number(m[1])} ${/^mi/i.test(m[2]) ? 'MI' : 'KM'}`
   if (/\bmarathon\b/i.test(text)) return '42.2 KM'
   return ''
+}
+
+/** "HALF MARATHON" on its own is a distance, not the name of a race. */
+const ONLY_DISTANCE = /^(?:(?:half|full|ultra|open)[\s-]*)?marathon$|^\d{1,3}(?:\.\d+)?\s*(?:km|kms|k|mi|miles?)(?:\s+run)?$/i
+
+const seconds = (t: string) => t.split(':').reduce((sum, part) => sum * 60 + Number(part), 0)
+
+/** Whether a finish time and a pace, per km or per mile, add up to this distance. */
+function fitsPace(distance: string, netTime: string, pace: string): boolean {
+  const covered = seconds(netTime) / seconds(pace)
+  const [n, unit] = distance.split(' ')
+  const km = Number(n) * (unit === 'MI' ? 1.609 : 1)
+  return Math.abs(covered / km - 1) < 0.1 || Math.abs(covered * 1.609 / km - 1) < 0.1
 }
 
 const looksLikeName = (s: string) =>
@@ -100,16 +113,19 @@ export function parseText(rawLines: string[], url: string, headings: string[] = 
     valueOf(label, TIME, skip)?.value ?? ''
 
   const notFinish = /pace|speed|split|start|of day|\bgun\b|gross/i
-  const gunTime = timeOf(/\b(gun|gross|clock)\b.*\btime\b|^timing \(gun/i)
+  const findGunTime = () => timeOf(/\b(gun|gross|clock)\b.*\btime\b|^timing \(gun/i)
   const findNetTime = () =>
     timeOf(/\b(chip|net|netto)\b.*\btime\b|\btiming \(chip/i, notFinish) ||
     timeOf(/\b(official|finish(er|ing)?|overall|total|final|race|result)\s*time\b/i, notFinish) ||
     timeOf(/^(time|finish|result|finished in)\s*:?$/i, notFinish)
-  let netTime = findNetTime() || gunTime
+  let netTime = findNetTime()
   if (!netTime) {
     valueFirst = true
     netTime = findNetTime()
+    valueFirst = !!netTime
   }
+  const gunTime = findGunTime()
+  netTime ||= gunTime
   if (!netTime) return null
 
   const rankOf = (label: RegExp) => {
@@ -127,16 +143,19 @@ export function parseText(rawLines: string[], url: string, headings: string[] = 
 
   // Where the result came from: sport first, since it changes how the rest reads.
   const hay = [url, ...headings, ...lines.slice(0, 60)].join(' ')
-  const sport = /hyrox|roxfit/i.test(hay) ? 'hyrox' : /triathlon|ironman/i.test(hay) ? 'triathlon' : undefined
 
   // Page headings and body come before the tab title, which often holds the site's slogan
   const nameHeadings = headings.slice().reverse()
   const pieces = [...headings.flatMap(h => h.split(/\s+[-–—|~]\s+|:\s/)), ...lines.slice(0, 40)]
     .map(s => s.trim()).filter(Boolean)
-  let raceName =
-    valueOf(/^(race|event)(?: name)?\s*:\s*/i, /^\s*(.*\p{L}{4}.*)$/u)?.value ??
+  const labelledRace = valueOf(/^(race|event)(?: name)?\s*:\s*/i, /^\s*(.*\p{L}{4}.*)$/u)?.value
+  let raceName = (labelledRace && !ONLY_DISTANCE.test(labelledRace) ? labelledRace : undefined) ??
     pieces.find(s => s.length >= 5 && s.length <= 90 && RACE_WORD.test(s) && /\p{L}{3}/u.test(s) &&
-      !toIsoDate(s) && !TIME.test(s) && !/©|copyright|rights reserved|results?$|^(race|result|share|search|find|half marathon|full marathon|marathon)\b(?!.*20\d\d)/i.test(s)) ?? ''
+      !toIsoDate(s) && !TIME.test(s) && !ONLY_DISTANCE.test(s) && !/©|copyright|rights reserved|results?$|^(race|result|share|search|find|half marathon|full marathon|marathon)\b(?!.*20\d\d)/i.test(s)) ?? ''
+
+  // Triathlon has to be the race itself: timing companies also mention it in their own footer
+  const sport = /hyrox|roxfit/i.test(hay) ? 'hyrox'
+    : /triathlon|ironman/i.test([url, ...headings, raceName].join(' ')) ? 'triathlon' : undefined
 
   const withBib = lines.slice(0, 40).map(l => l.match(/^(\p{L}[\p{L}\s.'’-]{3,45}?)\s*#\s?(\d{1,7})$/u)).find(m => m && looksLikeName(m[1]))
   const labelledName = valueOf(/^(name|runner|athlete|participant|competitor|finisher|member 1|team members?)\s*:?\s*/i, /^(\p{L}[\p{L}\s.,'’()-]{2,50})$/u)?.value
@@ -148,11 +167,20 @@ export function parseText(rawLines: string[], url: string, headings: string[] = 
   if (!runnerName && !bibNumber) return null
 
   let distance = valueOf(/^(distance|race distance|course|event|race category)\b\s*:?/i, /^(.*(?:\d\s*(?:k|km|kms|mi|miles?)\b|marathon).*)$/i)?.value ?? ''
-  distance = distanceFrom(distance) || distanceFrom(raceName)
+  distance = distanceFrom(distance)
+  const pace = valueOf(/\bpace\b/i, SHORT_TIME)?.value ??
+    valueOf(/\bpace\b/i, /^00:(\d{2}:\d{2})$/)?.value
   if (!distance) {
     // A line that is only a distance. The longest is the race, shorter ones are splits.
-    const alone = lines.filter(l => /^\d{1,3}(\.\d+)?\s*(km|k|kms|mi|miles?)$|^(half |full )?marathon$/i.test(l)).map(distanceFrom)
-    distance = alone.sort((a, b) => parseFloat(b) - parseFloat(a))[0] ?? ''
+    const alone = lines.filter(l => ONLY_DISTANCE.test(l)).map(distanceFrom)
+      .sort((a, b) => parseFloat(b) - parseFloat(a))
+    const named = distanceFrom(raceName)
+    distance = named || alone[0] || ''
+    // "Nagpur Marathon" also has a half and a 10K, so its name only counts if the numbers agree
+    if (named === '42.2 KM' && sport !== 'triathlon') {
+      if (pace && seconds(pace)) distance = [named, ...alone].find(d => fitsPace(d, netTime, pace)) ?? ''
+      else if (seconds(netTime) < 2 * 3600 || (alone.length && !alone.includes(named))) distance = ''
+    }
   }
 
   if (sport === 'hyrox') {
@@ -165,8 +193,6 @@ export function parseText(rawLines: string[], url: string, headings: string[] = 
   }
 
   const dateLine = lines.find(l => l.length <= 60 && toIsoDate(l) && !/©|updated|copyright|birth/i.test(l)) ?? ''
-  const pace = valueOf(/\bpace\b/i, SHORT_TIME)?.value ??
-    valueOf(/\bpace\b/i, /^00:(\d{2}:\d{2})$/)?.value
   const category = valueOf(/^(age (?:group|category)|category|division)\s*[-:]?\s*/i, /^((?=.*(?:\d\s*\+?\s*(?:-|to)\s*\d|\d\+|\b(?:men|women|male|female|open|masters?|seniors?|veterans?|juniors?)\b))[\p{L}\d][\p{L}\d\s+/-]{1,30})$/iu)?.value
 
   return {

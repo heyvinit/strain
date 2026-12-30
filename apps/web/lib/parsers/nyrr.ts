@@ -21,10 +21,10 @@ export async function parseNyrr(url: string): Promise<ScrapeResult> {
   const bib = match[2]
 
   try {
-    // Fetch runner result and event overview in parallel
+    // Fetch runner result and event details in parallel
     const [runnerRes, eventRes] = await Promise.allSettled([
       axios.post(`${API_BASE}/runners/eventRunner`, { eventCode, bib }, { headers: HEADERS, timeout: 15000 }),
-      axios.post(`${API_BASE}/events/overview`, { eventCode }, { headers: HEADERS, timeout: 15000 }),
+      axios.post(`${API_BASE}/events/details`, { eventCode }, { headers: HEADERS, timeout: 15000 }),
     ])
 
     if (runnerRes.status === 'rejected' || !runnerRes.value.data?.success) {
@@ -36,14 +36,12 @@ export async function parseNyrr(url: string): Promise<ScrapeResult> {
       return { success: false, error: 'No result found for this bib number.' }
     }
 
-    const event = eventRes.status === 'fulfilled' ? eventRes.value.data : null
+    const event = eventRes.status === 'fulfilled' ? eventRes.value.data?.eventDetails : null
 
-    const raceName = event?.name || `NYRR ${eventCode}`
-    const raceDate = event?.date
-      ? new Date(event.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
-      : ''
+    const raceName = event?.eventName || `NYRR ${eventCode}`
+    const raceDate = String(event?.startDateTime ?? '').slice(0, 10)
 
-    const distance = event?.distanceName || event?.distance || ''
+    const distance = event?.distanceName || (event?.distanceDimension ? `${Math.round(event.distanceDimension * 10) / 10} KM` : '')
 
     const runnerName = [finisher.firstName, finisher.lastName].filter(Boolean).join(' ')
 

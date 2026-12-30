@@ -10,6 +10,7 @@ import { parseSportstiming } from './parsers/sportstiming'
 import { isLeaderboard, parseGeneric } from './parsers/generic'
 import { parseNyrr } from './parsers/nyrr'
 import { htmlToLines, parseText, toIsoDate } from './parsers/text'
+import { parseLeaderboard } from './parsers/leaderboard'
 import { assertPublicUrl } from './public-url'
 
 // ─── Field cleaners ───────────────────────────────────────────────────────────
@@ -234,7 +235,7 @@ function axiosError(err: unknown): Error {
 
 // ─── Reading ──────────────────────────────────────────────────────────────────
 
-async function readPage(html: string, text: string | undefined, url: string, platform: Platform): Promise<ScrapeResult> {
+async function readPage(html: string, text: string | undefined, url: string, platform: Platform, athlete: string): Promise<ScrapeResult> {
   const $ = cheerio.load(html)
 
   let result: ScrapeResult | null = null
@@ -246,6 +247,8 @@ async function readPage(html: string, text: string | undefined, url: string, pla
   }
   if (result?.success && result.data?.netTime) return result
   if (result?.isLeaderboardPage || isLeaderboard($)) {
+    const own = parseLeaderboard($, url, athlete)
+    if (own) return { success: true, data: own }
     return { success: false, isLeaderboardPage: true, error: 'leaderboard' }
   }
 
@@ -278,9 +281,28 @@ export async function openEventPage(raw: string): Promise<{ html: string; text?:
   })
 }
 
+/** mysamay's result page leaves out the race itself, so its name and date come from the event. */
+async function addMysamayEvent(data: RaceData, url: string): Promise<RaceData> {
+  const id = url.match(/mysamay\.in\/race\/results\/([\w-]+)/i)?.[1]
+  if (!id || (data.raceName && data.raceDate)) return data
+  try {
+    const res = await axios.get(`https://mysamay.in/events-srv/events/${id}`, { headers: HEADERS, timeout: 8000 })
+    const event = res.data?.data
+    return {
+      ...data,
+      // "New Delhi Marathon 26"
+      raceName: data.raceName || String(event?.name ?? '').replace(/\s(\d\d)$/, ' 20$1'),
+      raceDate: data.raceDate || String(event?.eventDate ?? '').slice(0, 10),
+    }
+  } catch {
+    return data
+  }
+}
+
 // ─── Main export ──────────────────────────────────────────────────────────────
 
-export async function scrapeRaceResult(url: string): Promise<ScrapeResult> {
+/** `athlete` is the signed-in person's name, used to find them in a full results list. */
+export async function scrapeRaceResult(url: string, athlete = ''): Promise<ScrapeResult> {
   let normalizedUrl = url.trim()
   if (!normalizedUrl.startsWith('http')) normalizedUrl = 'https://' + normalizedUrl
 
@@ -326,13 +348,13 @@ export async function scrapeRaceResult(url: string): Promise<ScrapeResult> {
 
   console.log(`[scraper] platform=${platform} puppeteer=${usedPuppeteer} html=${html.length}`)
 
-  let result = await readPage(html, text, normalizedUrl, platform)
+  let result = await readPage(html, text, normalizedUrl, platform, athlete)
 
   // The plain page held no result, or only part of one: open it in a browser and read it again.
   if (!usedPuppeteer && (!result.success || (platform === 'generic' && !result.data?.bibNumber))) {
     try {
       const page = await fetchWithPuppeteer(normalizedUrl)
-      const second = await readPage(page.html, page.text, normalizedUrl, platform)
+      const second = await readPage(page.html, page.text, normalizedUrl, platform, athlete)
       if (second.success) result = second
     } catch (err) {
       console.error('[scraper] browser retry failed', err)
@@ -350,7 +372,7 @@ export async function scrapeRaceResult(url: string): Promise<ScrapeResult> {
   }
 
   if (result.success && result.data) {
-    result.data = cleanRaceData(result.data)
+    result.data = cleanRaceData(await addMysamayEvent(result.data, normalizedUrl))
   }
 
   return result

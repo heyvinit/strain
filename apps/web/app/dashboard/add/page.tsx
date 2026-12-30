@@ -8,6 +8,7 @@ import type { SportKey } from '@/components/RaceFields'
 import type { Added } from '@/components/RaceAdded'
 import type { DbUserRace } from '@/lib/supabase'
 import UpcomingRaceForm from '@/components/UpcomingRaceForm'
+import ResultLinks from '@/components/ResultLinks'
 import ScreenHeader from '@/components/ScreenHeader'
 
 // Brings the whole race list with it, for the logo
@@ -17,7 +18,6 @@ const RaceAdded = dynamic(() => import('@/components/RaceAdded'))
 
 type TopTab = 'upcoming' | 'past'
 type PastMethod = null | 'url' | 'manual' | 'strava'
-type UrlStep = 'input' | 'loading' | 'preview' | 'saving' | 'error'
 
 interface StravaRace {
   stravaActivityId: number
@@ -27,19 +27,6 @@ interface StravaRace {
   time: string
   sport: string
   alreadyImported: boolean
-}
-
-interface RacePreview {
-  raceName: string
-  raceDate: string
-  runnerName: string
-  bibNumber: string
-  distance: string
-  netTime: string
-  pace?: string
-  overallPosition?: string
-  category?: string
-  platform: string
 }
 
 function savedRace(race: DbUserRace): Added {
@@ -66,12 +53,6 @@ function AddRace({ start, onAgain }: { start: Start; onAgain: (next: Start) => v
   // ── Past: method selection ───────────────────────────────────────────────────
   const [pastMethod, setPastMethod] = useState<PastMethod>(start.method)
 
-  // ── Past: URL flow ───────────────────────────────────────────────────────────
-  const [urlStep, setUrlStep] = useState<UrlStep>('input')
-  const [url, setUrl] = useState('')
-  const [preview, setPreview] = useState<RacePreview | null>(null)
-  const [urlError, setUrlError] = useState('')
-
   // ── Past: Manual form ────────────────────────────────────────────────────────
   const [manualSport, setManualSport] = useState<SportKey>('running')
   const [manual, setManual] = useState({
@@ -80,10 +61,6 @@ function AddRace({ start, onAgain }: { start: Start; onAgain: (next: Start) => v
   })
   const [manualSaving, setManualSaving] = useState(false)
   const [manualError, setManualError] = useState('')
-  // Scrape-fallback state — set when URL scraping fails and we drop into manual
-  const [scrapeFallback, setScrapeFallback] = useState(false)
-  const [scrapeSourceUrl, setScrapeSourceUrl] = useState('')
-
   // ── Strava import state ───────────────────────────────────────────────────────
   const [stravaLoading, setStravaLoading] = useState(false)
   const [stravaRaces, setStravaRaces] = useState<StravaRace[]>([])
@@ -94,25 +71,6 @@ function AddRace({ start, onAgain }: { start: Start; onAgain: (next: Start) => v
 
   // ── Helpers ──────────────────────────────────────────────────────────────────
 
-  /** A race name spelled out in the link, such as /tata-mumbai-marathon/. Ignores codes and ids. */
-  function nameFromUrl(urlStr: string): string {
-    try {
-      const words = new URL(urlStr).pathname.split('/')
-        .find(s => /^[a-z]{2,}([-_+][a-z0-9]+)+$/i.test(s) && /marathon|run|race|triathlon|hyrox|half|ultra/i.test(s))
-      return words ? words.replace(/[-_+]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : ''
-    } catch {
-      return ''
-    }
-  }
-
-  function fallbackToManual(fromUrl: string) {
-    setManual(m => ({ ...m, raceName: nameFromUrl(fromUrl), raceDate: '' }))
-    setScrapeSourceUrl(fromUrl)
-    setScrapeFallback(true)
-    setUrlStep('input')
-    setPastMethod('manual')
-  }
-
   async function saveToPassport(payload: Record<string, unknown>) {
     const res = await fetch('/api/passport/add', {
       method: 'POST',
@@ -120,41 +78,6 @@ function AddRace({ start, onAgain }: { start: Start; onAgain: (next: Start) => v
       body: JSON.stringify(payload),
     })
     return res.json()
-  }
-
-  // ── Past: URL flow ────────────────────────────────────────────────────────────
-
-  async function handleScrape(e: React.FormEvent) {
-    e.preventDefault()
-    if (!url.trim()) return
-    setUrlStep('loading')
-    setUrlError('')
-    try {
-      const res = await fetch('/api/scrape', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url }),
-      })
-      const json = await res.json()
-      if (!json.success) { fallbackToManual(url); return }
-      setPreview(json.data)
-      setUrlStep('preview')
-    } catch {
-      fallbackToManual(url)
-    }
-  }
-
-  async function handleUrlSave() {
-    if (!preview) return
-    setUrlStep('saving')
-    try {
-      const json = await saveToPassport({ ...preview, result_url: url })
-      if (!json.success) { setUrlError(json.error ?? 'Failed to save.'); setUrlStep('error'); return }
-      setAdded(savedRace(json.race))
-    } catch {
-      setUrlError('Failed to save.')
-      setUrlStep('error')
-    }
   }
 
   // ── Strava: fetch races ───────────────────────────────────────────────────────
@@ -230,7 +153,7 @@ function AddRace({ start, onAgain }: { start: Start; onAgain: (next: Start) => v
         overallPosition: manual.overallPosition, bibNumber: manual.bibNumber,
         category: manual.category, country: manual.country,
         platform: 'Manual', runnerName: '', status: 'completed',
-        result_url: manual.resultUrl || (scrapeFallback && scrapeSourceUrl ? scrapeSourceUrl : null),
+        result_url: manual.resultUrl || null,
       })
       if (!json.success) { setManualError(json.error ?? 'Failed to save.'); setManualSaving(false); return }
       setAdded(savedRace(json.race))
@@ -243,7 +166,7 @@ function AddRace({ start, onAgain }: { start: Start; onAgain: (next: Start) => v
   // ── Done ──────────────────────────────────────────────────────────────────────
 
   if (added) {
-    return <RaceAdded added={added} onAgain={() => onAgain({ tab, method: scrapeFallback ? 'url' : pastMethod })} />
+    return <RaceAdded added={added} onAgain={() => onAgain({ tab, method: pastMethod })} />
   }
 
   return (
@@ -258,7 +181,7 @@ function AddRace({ start, onAgain }: { start: Start; onAgain: (next: Start) => v
         {(['upcoming', 'past'] as const).map(t => (
           <button
             key={t}
-            onClick={() => { setTab(t); setPastMethod(null); setScrapeFallback(false); setScrapeSourceUrl('') }}
+            onClick={() => { setTab(t); setPastMethod(null) }}
             className="flex-1 py-3 rounded-xl text-sm font-semibold transition-all"
             style={{
               background: tab === t ? '#111' : 'transparent',
@@ -289,8 +212,8 @@ function AddRace({ start, onAgain }: { start: Start; onAgain: (next: Start) => v
                 {
                   key: 'url' as const,
                   icon: <Link2 size={18} style={{ color: '#B33400' }} />,
-                  title: 'Paste result link',
-                  sub: 'Webscorer, NYRR, Athlinks, mysamay.in and more',
+                  title: 'Paste result links',
+                  sub: 'Add one race or all of them at once',
                 },
                 {
                   key: 'manual' as const,
@@ -343,169 +266,17 @@ function AddRace({ start, onAgain }: { start: Start; onAgain: (next: Start) => v
             </>
           )}
 
-          {/* ── URL flow ── */}
+          {/* ── Result links ── */}
           {pastMethod === 'url' && (
-            <>
-              {(urlStep === 'input' || urlStep === 'error') && (
-                <form onSubmit={handleScrape}>
-                  <div className="rounded-3xl p-5 mb-4" style={{ background: 'white', border: '1px solid #EBEBEB' }}>
-                    <div className="flex items-center gap-2 mb-3">
-                      <Link2 size={14} style={{ color: '#B33400' }} />
-                      <p className="text-sm font-semibold" style={{ color: '#111' }}>Paste your result link</p>
-                    </div>
-                    <input
-                      type="url"
-                      inputMode="url"
-                      autoCapitalize="off"
-                      autoCorrect="off"
-                      value={url}
-                      onChange={e => setUrl(e.target.value)}
-                      placeholder="https://results.example.com/..."
-                      className="w-full text-sm outline-none py-2"
-                      style={{ color: '#111', caretColor: '#FC4C02' }}
-                      autoFocus
-                    />
-                    <div className="h-px mt-2" style={{ background: '#EBEBEB' }} />
-                    <p className="text-xs mt-2" style={{ color: '#666' }}>
-                      Works with Racetik, mysamay, iFinish, Hyrox, Athlinks and more
-                    </p>
-                  </div>
-                  {urlStep === 'error' && (
-                    <p className="text-sm mb-4 px-1" style={{ color: '#EF4444' }}>{urlError}</p>
-                  )}
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setPastMethod(null)}
-                      className="w-12 min-h-[48px] flex items-center justify-center rounded-2xl"
-                      style={{ background: 'white', border: '1px solid #EBEBEB' }}
-                    >
-                      <ArrowLeft size={15} color="#666" />
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={!url.trim()}
-                      className="flex-1 py-4 rounded-2xl font-semibold text-white text-sm disabled:opacity-40"
-                      style={{ background: '#111' }}
-                    >
-                      Extract result
-                    </button>
-                  </div>
-                </form>
-              )}
-
-              {urlStep === 'loading' && (
-                <div className="flex flex-col items-center py-24 gap-4">
-                  <Loader2 size={28} className="animate-spin" style={{ color: '#B33400' }} />
-                  <p className="text-sm" style={{ color: '#666' }}>Reading your result...</p>
-                </div>
-              )}
-
-              {urlStep === 'preview' && preview && (
-                <div>
-                  <div className="rounded-3xl p-5 mb-4 flex flex-col gap-4" style={{ background: 'white', border: '1px solid #EBEBEB' }}>
-                    <p className="text-xs font-semibold" style={{ color: '#666' }}>
-                      Confirm your result
-                    </p>
-                    {(!preview.raceName || !preview.raceDate || !preview.distance) && (
-                      <p className="text-xs -mt-2" style={{ color: '#B33400' }}>
-                        This page doesn&apos;t show everything. Please fill in the empty fields.
-                      </p>
-                    )}
-
-                    {/* Race name — editable */}
-                    <div>
-                      <label className="block text-xs font-semibold mb-1.5" style={{ color: '#666' }}>Race name</label>
-                      <input
-                        value={preview.raceName}
-                        onChange={e => setPreview(p => ({ ...p!, raceName: e.target.value }))}
-                        className="w-full rounded-2xl px-4 py-3 text-sm font-semibold outline-none"
-                        style={{ background: '#F5F5F5', color: '#111', border: '1px solid #EBEBEB' }}
-                      />
-                    </div>
-
-                    {/* Date — editable */}
-                    <div>
-                      <label className="block text-xs font-semibold mb-1.5" style={{ color: '#666' }}>Race date</label>
-                      <input
-                        type="date"
-                        value={preview.raceDate}
-                        onChange={e => setPreview(p => ({ ...p!, raceDate: e.target.value }))}
-                        className="w-full rounded-2xl px-4 py-3 text-sm outline-none"
-                        style={{ background: '#F5F5F5', color: '#111', border: '1px solid #EBEBEB' }}
-                      />
-                    </div>
-
-                    {/* Distance + Finish time — editable */}
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-semibold mb-1.5" style={{ color: '#666' }}>Distance</label>
-                        <input
-                          value={preview.distance}
-                          onChange={e => setPreview(p => ({ ...p!, distance: e.target.value }))}
-                          placeholder="e.g. 21.1km"
-                          className="w-full rounded-2xl px-3 py-3 text-sm font-semibold outline-none"
-                          style={{ background: '#F5F5F5', color: '#111', border: '1px solid #EBEBEB' }}
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold mb-1.5" style={{ color: '#666' }}>Finish time</label>
-                        <input
-                          value={preview.netTime}
-                          onChange={e => setPreview(p => ({ ...p!, netTime: e.target.value }))}
-                          placeholder="e.g. 1:42:34"
-                          className="w-full rounded-2xl px-3 py-3 text-sm font-semibold outline-none"
-                          style={{ background: '#F5F5F5', color: '#111', border: '1px solid #EBEBEB' }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    onClick={handleUrlSave}
-                    disabled={!preview.raceName.trim() || !preview.distance.trim()}
-                    className="w-full py-4 rounded-2xl font-semibold text-white text-sm mb-3 disabled:opacity-40"
-                    style={{ background: '#111' }}
-                  >
-                    Add race
-                  </button>
-                  <button
-                    onClick={() => { setUrlStep('input'); setPreview(null) }}
-                    className="w-full py-3 rounded-2xl text-sm font-medium"
-                    style={{ color: '#666' }}
-                  >
-                    Try a different link
-                  </button>
-                </div>
-              )}
-
-              {urlStep === 'saving' && (
-                <div className="flex flex-col items-center py-24 gap-4">
-                  <Loader2 size={28} className="animate-spin" style={{ color: '#B33400' }} />
-                  <p className="text-sm" style={{ color: '#666' }}>Adding your race…</p>
-                </div>
-              )}
-            </>
+            <ResultLinks
+              onBack={() => setPastMethod(null)}
+              onAdded={races => setAdded(races.length === 1 ? savedRace(races[0]) : { count: races.length })}
+            />
           )}
 
           {/* ── Manual flow ── */}
           {pastMethod === 'manual' && (
             <form onSubmit={handleManualSave}>
-              {scrapeFallback && (
-                <div
-                  className="rounded-2xl px-4 py-3 mb-4 flex items-start gap-3"
-                  style={{ background: '#FFF5F2', border: '1px solid #FCDDD4' }}
-                >
-                  <span className="text-base leading-none mt-0.5">⚡</span>
-                  <div>
-                    <p className="text-xs font-semibold" style={{ color: '#B33400' }}>
-                      Couldn&apos;t read that link automatically
-                    </p>
-                    <p className="text-xs mt-0.5" style={{ color: '#666' }}>
-                      Add your result below. We&apos;ll keep the link with it.
-                    </p>
-                  </div>
-                </div>
-              )}
               <div className="rounded-3xl p-5 mb-4 flex flex-col gap-4" style={{ background: 'white', border: '1px solid #EBEBEB' }}>
                 <SportPicker
                   value={manualSport}
@@ -552,7 +323,7 @@ function AddRace({ start, onAgain }: { start: Start; onAgain: (next: Start) => v
               <div className="flex gap-2">
                 <button
                   type="button"
-                  onClick={() => { setPastMethod(null); setScrapeFallback(false); setScrapeSourceUrl('') }}
+                  onClick={() => { setPastMethod(null) }}
                   className="w-12 flex items-center justify-center rounded-2xl"
                   style={{ background: 'white', border: '1px solid #EBEBEB' }}
                 >

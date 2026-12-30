@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const result = await scrapeRaceResult(url)
+    const result = await scrapeRaceResult(url, session.user.name ?? '')
     return NextResponse.json(result)
   } catch {
     return NextResponse.json(
