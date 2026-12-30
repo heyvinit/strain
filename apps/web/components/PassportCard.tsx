@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import type { DbUser, DbUserRace } from '@/lib/supabase'
 import { resolveUserTheme } from '@/lib/passport-themes'
 import type { PassportTheme } from '@/lib/passport-themes'
-import { countryToFlag } from '@/lib/countries'
+import { countryToFlag, raceCountry } from '@/lib/countries'
 import { personalBests } from '@/lib/races'
 import { cx } from '@/utils/cx'
 
@@ -27,7 +27,7 @@ export function computePassportStats(races: DbUserRace[]): PassportStats {
     completed: completed.length,
     upcoming: races.filter(r => r.status === 'upcoming').length,
     // Only countries actually raced in; a registration is not a stamp yet.
-    countries: [...new Set(completed.flatMap(r => (r.country?.trim() ? [r.country.trim()] : [])))],
+    countries: [...new Set(completed.flatMap(r => raceCountry(r) ?? []))],
     since: years[0] ?? null,
     pbs: { fm: time.fm, hm: time.hm, hyrox: time.hyrox, '10k': time['10k'], '5k': time['5k'] },
   }
