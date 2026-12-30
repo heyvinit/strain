@@ -20,6 +20,7 @@ export interface PastRace {
   /** Shown when there's no exact date, such as "2025-26 season". */
   when?: string
   city: string
+  sport?: RaceEvent['sport']
   logo?: string
   url?: string
   /** The page with the other years' results. */
@@ -112,7 +113,7 @@ export async function findRaces(query: string, now = new Date()): Promise<PastRa
   if (!name) return []
 
   // "TMM" and misspellings are understood by the upcoming race search, so its answer is searched for too
-  const { events: known, guess: unsure } = searchEvents(name, 3, now)
+  const { events: known, guess: unsure } = searchEvents(name, 12, now)
   const inNewYork = NEW_YORK.test(name) ? name : known.find(e => e.city === 'New York')?.name.replace(/^TCS /, '')
   const [mysamay, yoddha, nyrr] = await Promise.all([
     mysamayRaces(), yoddhaRaces(), inNewYork ? nyrrRaces(inNewYork) : [],
@@ -140,7 +141,14 @@ export async function findRaces(query: string, now = new Date()): Promise<PastRa
 
   if (unsure && races.length) return races
   const elsewhere = known.filter(e => !races.some(r => isRace(r, e)))
-    .map((e): PastRace => ({ id: e.id, name: e.name, date: '', city: e.city, logo: e.logo, ...resultPages(e) }))
+    .map((e): PastRace => {
+      // The list keeps the date of an edition that has just been run
+      const listed = EVENTS.find(r => r.id === e.id)?.date ?? ''
+      const date = listed && listed <= today && (!year || listed.startsWith(year)) ? listed : ''
+      const edition = year ?? date.slice(0, 4)
+      return { id: e.id, name: edition ? `${e.name} ${edition}` : e.name, date, city: e.city, sport: e.sport, logo: e.logo, ...resultPages(e) }
+    })
+    .sort((a, b) => b.date.localeCompare(a.date))
   return [...races, ...elsewhere]
 }
 const isKnown = (race: PastRace, known: RaceEvent[]) => known.some(e => isRace(race, e))

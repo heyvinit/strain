@@ -27,7 +27,7 @@ async function ask(body: object): Promise<{ query: string; matches: Match[]; mor
 interface Props {
   onBack: () => void
   onPaste: () => void
-  onManual: (raceName: string) => void
+  onManual: (race: { name: string; date?: string; sport?: PastRace['sport'] }) => void
   onAdded: (races: DbUserRace[]) => void
 }
 
@@ -85,7 +85,7 @@ export default function ResultFinder({ onBack, onPaste, onManual, onAdded }: Pro
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold break-words text-[#111]">{race.name}</span>
                   <span className="block text-xs text-[#666]">
-                    {race.source ? [race.date ? day(race.date) : race.when, race.city].filter(Boolean).join(' · ') : race.url ? `Results on ${site(race.url)}` : race.city}
+                    {race.source ? [race.date ? day(race.date) : race.when, race.city].filter(Boolean).join(' · ') : race.url ? `Results on ${site(race.url)}` : [race.date && day(race.date), race.city].filter(Boolean).join(' · ')}
                   </span>
                 </span>
                 <ChevronRight size={16} color="#666" className="shrink-0" aria-hidden />
@@ -110,7 +110,7 @@ export default function ResultFinder({ onBack, onPaste, onManual, onAdded }: Pro
       {typing && !searching && (
         <div className="mt-3 flex flex-col gap-2">
           <button type="button" onClick={onPaste} className={PLAIN}>Paste my result link</button>
-          <button type="button" onClick={() => onManual(text)} className="min-h-12 text-sm font-semibold text-[#666]">Type it in myself</button>
+          <button type="button" onClick={() => onManual({ name: text })} className="min-h-12 text-sm font-semibold text-[#666]">Type it in myself</button>
         </div>
       )}
     </div>
@@ -150,13 +150,16 @@ function TheirSite({ race, onBack, onPaste, onManual }: { race: PastRace } & Pic
           <li>Come back and paste it here.</li>
         </ol>
       ) : (
-        <p className="mb-4 px-1 text-sm text-[#666]">We don’t know of an online results page for this race. If you have a link to your result, paste it. If not, type it in.</p>
+        <p className="mb-4 px-1 text-sm text-[#666]">{race.sport === 'ocr'
+          ? 'This race only publishes its fastest finishers. Add yours here. You don’t need a time.'
+          : 'We don’t know of an online results page for this race. If you have a link to your result, paste it. If not, type it in.'}</p>
       )}
       <div className="flex flex-col gap-2">
         {race.url && <a href={race.url} target="_blank" rel="noreferrer" className={PRIMARY}>Find my result <ExternalLink size={15} aria-hidden /></a>}
+        {!race.url && <button type="button" onClick={() => onManual(race)} className={PRIMARY}>Add my race</button>}
         <button type="button" onClick={onPaste} className={PLAIN}>Paste my result link</button>
         {race.years && <a href={race.years} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-center gap-1.5 text-sm font-semibold text-[#666]">Results from other years <ExternalLink size={14} aria-hidden /></a>}
-        <button type="button" onClick={() => onManual(race.name)} className="min-h-12 text-sm font-semibold text-[#666]">Type it in myself</button>
+        {race.url && <button type="button" onClick={() => onManual(race)} className="min-h-12 text-sm font-semibold text-[#666]">Type it in myself</button>}
       </div>
     </div>
   )

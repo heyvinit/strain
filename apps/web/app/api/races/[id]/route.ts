@@ -49,7 +49,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     runnerName: '',
     bibNumber: race.bib_number ?? '',
     distance: race.distance,
-    netTime: race.net_time ?? '',
+    // Some races aren't timed, and a card needs something in the big slot
+    netTime: race.net_time || 'Finished',
     gunTime: race.gun_time ?? undefined,
     pace: race.pace ?? undefined,
     overallPosition: race.overall_position ?? undefined,

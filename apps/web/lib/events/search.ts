@@ -31,7 +31,7 @@ const CITY_FORMS: Record<string, string> = {
   london: 'LDN', 'new york': 'NYC', singapore: 'SG SIN', 'hong kong': 'HK', bangkok: 'BKK', 'los angeles': 'LA',
 }
 
-const SPORT_FORMS: Record<string, string> = { hyrox: 'hirox hyrocks hirocks hyroks highrox', hybrid: 'yodha yodhha yoddah fitness hybrid', triathlon: 'tri triathlon IM', swimming: 'swimming swimmer open water OWS' }
+const SPORT_FORMS: Record<string, string> = { hyrox: 'hirox hyrocks hirocks hyroks highrox', hybrid: 'yodha yodhha yoddah fitness hybrid', triathlon: 'tri triathlon IM', swimming: 'swimming swimmer open water OWS', ocr: 'OCR DC obstacle course mud devilslayer' }
 
 const SKIP = new Set(['the', 'in', 'of', 'at', 'to', 'a', 'and', 'race', 'event'])
 

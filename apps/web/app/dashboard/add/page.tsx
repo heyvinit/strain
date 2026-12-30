@@ -140,7 +140,7 @@ function AddRace({ start, onAgain }: { start: Start; onAgain: (next: Start) => v
   async function handleManualSave(e: React.FormEvent) {
     e.preventDefault()
     if (!manual.raceName.trim()) { setManualError('Race name is required.'); return }
-    if (!manual.netTime.trim()) { setManualError('Finish time is required.'); return }
+    if (!manual.netTime.trim() && manualSport !== 'ocr') { setManualError('Finish time is required.'); return }
     const distance = manual.distance === 'Other' ? manual.distanceCustom : manual.distance
     if (!distance) { setManualError('Please select a distance.'); return }
 
@@ -278,7 +278,13 @@ function AddRace({ start, onAgain }: { start: Start; onAgain: (next: Start) => v
             <ResultFinder
               onBack={() => setPastMethod(null)}
               onPaste={() => setPastMethod('url')}
-              onManual={raceName => { setManual(m => ({ ...m, raceName })); setPastMethod('manual') }}
+              onManual={race => {
+                const sport = race.sport ?? 'running'
+                const distance = sport === 'ocr' ? '5K' : SPORT_DISTANCES[sport][0].value
+                setManualSport(sport)
+                setManual(m => ({ ...m, raceName: race.name, raceDate: race.date ?? '', distance, distanceCustom: '' }))
+                setPastMethod('manual')
+              }}
               onAdded={races => setAdded(races.length === 1 ? savedRace(races[0]) : { count: races.length })}
             />
           )}
@@ -324,6 +330,7 @@ function AddRace({ start, onAgain }: { start: Start; onAgain: (next: Start) => v
                   value={manual.netTime}
                   onChange={v => setManual(s => ({ ...s, netTime: v }))}
                   placeholder="HH:MM:SS"
+                  optional={manualSport === 'ocr'}
                 />
                 <Field label="Pace" value={manual.pace} onChange={v => setManual(s => ({ ...s, pace: v }))} placeholder="MM:SS /km" optional />
                 <Field label="Overall position" value={manual.overallPosition} onChange={v => setManual(s => ({ ...s, overallPosition: v }))} placeholder="e.g. 42" optional />
