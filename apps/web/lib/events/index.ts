@@ -1,6 +1,7 @@
 import type { DbUserRace, SportType } from '../supabase'
 import { daysUntil } from '../races'
 import races from './races.json'
+import { indexEvent, match, words } from './search'
 
 // Official races people can add by name. Dates come from each organiser's own
 // site or announcement; a null date means the organiser hasn't published one.
@@ -31,8 +32,6 @@ export interface RaceEvent {
 const EVENTS = races as RaceEvent[]
 const SUGGESTED = ['tata-mumbai-marathon', 'new-delhi-marathon', 'hyrox-bengaluru', 'tcs-world-10k', 'ladakh-marathon', 'berlin-marathon']
 
-const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-const words = (s: string) => plain(s).split(/[^a-z0-9.]+/).filter(Boolean)
 const nameKey = (s: string) => words(s).filter(w => !/^20\d\d$/.test(w)).join(' ')
 
 /** An edition that has been run has no known date until the next one is published. */
@@ -41,24 +40,24 @@ function current(event: RaceEvent, now: Date): RaceEvent {
   return { ...event, date: null, end: undefined, categories: event.categories.map(({ label, value }) => ({ label, value })) }
 }
 
-const INDEX = EVENTS.map(event => ({ event, name: words(event.name), all: words(`${event.name} ${event.city} ${event.country} ${event.aliases ?? ''}`) }))
+const INDEX = EVENTS.map(indexEvent)
 
-export function searchEvents(query: string, limit = 6, now = new Date()): RaceEvent[] {
-  const wanted = words(query).filter(w => !/^20\d\d$/.test(w))
-  if (wanted.length === 0) return []
-  return INDEX
-    .filter(({ all }) => wanted.every(w => all.some(a => a.startsWith(w))))
-    .map(({ event, name }) => ({ event: current(event, now), inName: wanted.filter(w => name.some(n => n.startsWith(w))).length }))
-    .sort((a, b) => b.inName - a.inName || (a.event.date ?? '9999').localeCompare(b.event.date ?? '9999'))
+/** `guess` is true when nothing matched as typed and these are the closest spellings. */
+export function searchEvents(query: string, limit = 6, now = new Date()): { events: RaceEvent[]; total: number; guess: boolean } {
+  const { hits, guess } = match(INDEX, query)
+  const events = hits
+    .map(({ event, score }) => ({ event: current(event, now), score }))
+    .sort((a, b) => b.score - a.score || (a.event.date ?? '9999').localeCompare(b.event.date ?? '9999'))
     .slice(0, limit)
     .map(r => r.event)
+  return { events, total: hits.length, guess }
 }
 
 export function suggestedEvents(now = new Date()): RaceEvent[] {
   return SUGGESTED.flatMap(id => EVENTS.filter(e => e.id === id)).map(e => current(e, now)).filter(e => e.date).slice(0, 4)
 }
 
-const SHARED_SITES = /(^|\.)(hyrox\.com|ironman\.com)$/
+const SHARED_SITES = /(^|\.)(hyrox\.com|ironman\.com|oceanmanswim\.com)$/
 
 /** The race a pasted link belongs to, if it is one we know. */
 export function eventByUrl(raw: string, now = new Date()): RaceEvent | null {
@@ -78,7 +77,8 @@ const LOGOS = new Map(EVENTS.map(e => [nameKey(e.name), e.logo]))
 
 /** The race's own logo, matched by name so races typed by hand get one too. */
 export function raceLogo(race: Pick<DbUserRace, 'race_name' | 'sport'>): string | undefined {
-  return LOGOS.get(nameKey(race.race_name)) ?? (race.sport === 'hyrox' ? '/events/hyrox.webp' : undefined)
+  return LOGOS.get(nameKey(race.race_name)) 
+    ?? (race.sport === 'hyrox' ? '/events/hyrox.webp' : /\bocean\s?man\b/i.test(race.race_name) ? '/events/oceanman.webp' : undefined)
 }
 
 /** Every day of a multi-day event, so people can pick the one they race on. */

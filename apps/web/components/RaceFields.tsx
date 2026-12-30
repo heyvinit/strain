@@ -3,7 +3,8 @@
 const SPORTS = [
   { key: 'running',   label: 'Running',    icon: '🏃' },
   { key: 'hyrox',     label: 'Hyrox',      icon: '🏋️' },
-  { key: 'triathlon', label: 'Triathlon',  icon: '🏊' },
+  { key: 'triathlon', label: 'Triathlon',  icon: '🏁' },
+  { key: 'swimming',  label: 'Swimming',  icon: '🏊' },
   { key: 'ocr',       label: 'OCR',        icon: '💪' },
   { key: 'cycling',   label: 'Cycling',    icon: '🚴' },
   { key: 'other',     label: 'Other',      icon: '🏅' },
@@ -31,6 +32,11 @@ export const SPORT_DISTANCES: Record<SportKey, { label: string; value: string }[
     { label: '70.3 / Half', value: 'Ironman 70.3' },
     { label: 'Olympic', value: 'Olympic Distance' },
     { label: 'Sprint', value: 'Sprint' },
+    { label: 'Other', value: 'Other' },
+  ],
+  swimming: [
+    { label: '2K', value: '2K' }, { label: '5K', value: '5K' },
+    { label: '10K', value: '10K' }, { label: '20K', value: '20K' },
     { label: 'Other', value: 'Other' },
   ],
   ocr: [

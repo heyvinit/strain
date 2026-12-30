@@ -45,7 +45,7 @@ export function distanceMeters(distance: string): number {
 }
 
 export const SPORT_LABELS: Record<SportType, string> = {
-  running: 'Running', hyrox: 'Hyrox', triathlon: 'Triathlon', ocr: 'OCR', cycling: 'Cycling', other: 'Other',
+  running: 'Running', hyrox: 'Hyrox', triathlon: 'Triathlon', swimming: 'Swimming', ocr: 'OCR', cycling: 'Cycling', other: 'Other',
 }
 
 export function distanceLabel(race: Pick<DbUserRace, 'sport' | 'distance'>): string {
@@ -95,9 +95,10 @@ export interface PersonalBest {
 const RUN_KM: Record<Exclude<DistanceKey, 'other'>, number> = { fm: 42.2, hm: 21.1, '10k': 10, '5k': 5 }
 const PB_ORDER = ['hyrox', 'tri:Full Ironman', 'tri:Ironman 70.3', 'tri:Olympic tri', 'tri:Sprint tri']
 
-/** Runs first, longest to shortest, then Hyrox and triathlon. */
+/** Runs first, longest to shortest, then Hyrox and triathlon, then swims. */
 function pbRank(key: string): number {
   if (key.startsWith('run:')) return -Number(key.slice(4))
+  if (key.startsWith('swim:')) return 1000 - Number(key.slice(5))
   return key in RUN_KM ? -RUN_KM[key as keyof typeof RUN_KM] : 1 + PB_ORDER.indexOf(key)
 }
 
@@ -109,6 +110,10 @@ function pbKey(race: DbUserRace): { key: string; label: string } | null {
     return run && { key: `run:${run.km.toFixed(1)}`, label: run.label }
   }
   if (race.sport === 'hyrox') return { key: 'hyrox', label: 'Hyrox' }
+  if (race.sport === 'swimming') {
+    const swim = /fins|relay/i.test(race.distance) ? null : measuredDistance(race.distance)
+    return swim && { key: `swim:${swim.km.toFixed(1)}`, label: `${swim.label} swim` }
+  }
   if (race.sport === 'triathlon') {
     const format = triathlonFormat(race.distance)
     return format ? { key: `tri:${format}`, label: format } : null
@@ -170,13 +175,21 @@ export function sortRaces(races: DbUserRace[], now = new Date()): SortedRaces {
 
 // ─── Artwork ──────────────────────────────────────────────────────────────────
 
-const FALLBACK_COUNTS: Partial<Record<SportType, number>> = { running: 10, hyrox: 6, cycling: 6, triathlon: 6 }
+const numbered = (sport: string, numbers: number[]) => numbers.map(n => `/race-fallbacks/${sport}/${n}.jpg`)
+const FALLBACKS: Partial<Record<SportType, string[]>> = {
+  running: numbered('running', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
+  hyrox: numbered('hyrox', [1, 2, 3, 4, 5, 6]),
+  cycling: numbered('cycling', [1, 2, 3, 4, 5, 6]),
+  triathlon: numbered('triathlon', [1, 2, 3, 4, 5, 6]),
+  // The open-water photos from the triathlon set
+  swimming: numbered('triathlon', [2, 3, 5]),
+}
 
 /** The athlete's own photo, or a stable stock photo for the sport. */
 export function raceImage(race: DbUserRace): string {
   if (race.photo_url) return race.photo_url
-  const sport = FALLBACK_COUNTS[race.sport] ? race.sport : 'running'
+  const photos = FALLBACKS[race.sport] ?? FALLBACKS.running!
   let hash = 0
   for (const ch of race.id) hash = (Math.imul(31, hash) + ch.charCodeAt(0)) | 0
-  return `/race-fallbacks/${sport}/${(Math.abs(hash) % FALLBACK_COUNTS[sport]!) + 1}.jpg`
+  return photos[Math.abs(hash) % photos.length]
 }

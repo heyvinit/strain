@@ -1,12 +1,17 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { ArrowLeft, Link2, PenLine, Loader2, CheckCircle2, ChevronRight, Zap } from 'lucide-react'
+import { ArrowLeft, Link2, PenLine, Loader2, ChevronRight, Zap } from 'lucide-react'
 import Link from 'next/link'
 import { DistancePicker, Field, SPORT_DISTANCES, SportPicker } from '@/components/RaceFields'
 import type { SportKey } from '@/components/RaceFields'
+import type { Added } from '@/components/RaceAdded'
+import type { DbUserRace } from '@/lib/supabase'
 import UpcomingRaceForm from '@/components/UpcomingRaceForm'
+
+// Brings the whole race list with it, for the logo
+const RaceAdded = dynamic(() => import('@/components/RaceAdded'))
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
@@ -37,15 +42,29 @@ interface RacePreview {
   platform: string
 }
 
+function savedRace(race: DbUserRace): Added {
+  const date = race.race_date
+    ? new Date(`${race.race_date.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+    : ''
+  return { race, detail: [race.distance, date].filter(Boolean).join(' · '), count: 1 }
+}
+
 // ─── Page ──────────────────────────────────────────────────────────────────────
 
+interface Start { tab: TopTab; method: PastMethod }
+
+/** Each race gets a clean form that opens where the last one was added. */
 export default function AddRacePage() {
-  const router = useRouter()
-  const [tab, setTab] = useState<TopTab>('upcoming')
-  const [done, setDone] = useState(false)
+  const [round, setRound] = useState<Start & { n: number }>({ n: 0, tab: 'upcoming', method: null })
+  return <AddRace key={round.n} start={round} onAgain={next => setRound({ ...next, n: round.n + 1 })} />
+}
+
+function AddRace({ start, onAgain }: { start: Start; onAgain: (next: Start) => void }) {
+  const [tab, setTab] = useState<TopTab>(start.tab)
+  const [added, setAdded] = useState<Added | null>(null)
 
   // ── Past: method selection ───────────────────────────────────────────────────
-  const [pastMethod, setPastMethod] = useState<PastMethod>(null)
+  const [pastMethod, setPastMethod] = useState<PastMethod>(start.method)
 
   // ── Past: URL flow ───────────────────────────────────────────────────────────
   const [urlStep, setUrlStep] = useState<UrlStep>('input')
@@ -131,8 +150,7 @@ export default function AddRacePage() {
     try {
       const json = await saveToPassport({ ...preview, result_url: url })
       if (!json.success) { setUrlError(json.error ?? 'Failed to save.'); setUrlStep('error'); return }
-      setDone(true)
-      setTimeout(() => router.push(`/dashboard/races/${json.race.id}`), 1500)
+      setAdded(savedRace(json.race))
     } catch {
       setUrlError('Failed to save.')
       setUrlStep('error')
@@ -189,8 +207,7 @@ export default function AddRacePage() {
     setStravaImported(count)
     setStravaImporting(false)
     if (count > 0) {
-      setDone(true)
-      setTimeout(() => router.push('/dashboard'), 1500)
+      setAdded({ count })
     }
   }
 
@@ -216,8 +233,7 @@ export default function AddRacePage() {
         result_url: manual.resultUrl || (scrapeFallback && scrapeSourceUrl ? scrapeSourceUrl : null),
       })
       if (!json.success) { setManualError(json.error ?? 'Failed to save.'); setManualSaving(false); return }
-      setDone(true)
-      setTimeout(() => router.push(`/dashboard/races/${json.race.id}`), 1500)
+      setAdded(savedRace(json.race))
     } catch {
       setManualError('Something went wrong.')
       setManualSaving(false)
@@ -226,15 +242,8 @@ export default function AddRacePage() {
 
   // ── Done ──────────────────────────────────────────────────────────────────────
 
-  if (done) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-5">
-        <CheckCircle2 size={44} style={{ color: '#B33400' }} />
-        <p className="font-semibold text-xl" style={{ color: '#111' }}>
-          {tab === 'upcoming' ? 'Race added' : 'Race added'}
-        </p>
-      </div>
-    )
+  if (added) {
+    return <RaceAdded added={added} onAgain={() => onAgain({ tab, method: scrapeFallback ? 'url' : pastMethod })} />
   }
 
   return (
@@ -276,8 +285,7 @@ export default function AddRacePage() {
         <UpcomingRaceForm onSave={async race => {
           const json = await saveToPassport({ ...race, status: 'upcoming', runnerName: '' })
           if (!json.success) throw new Error(json.error ?? 'Failed to save.')
-          setDone(true)
-          setTimeout(() => router.push(`/dashboard/races/${json.race.id}`), 1500)
+          setAdded(savedRace(json.race))
         }} />
       )}
 

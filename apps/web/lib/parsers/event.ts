@@ -12,7 +12,7 @@ export interface EventDetails {
 }
 
 const NOT_RACE_DAY = /regist|early ?bird|clos|last dat|deadline|expo|collect|price|open(s|ing)?\b|refund|transfer|copyright|posted|published|updated|ballot/i
-const RACE_NAME = /marathon|\brun\b|\brace\b|triathlon|hyrox|ironman|ultra|trail|\d\s?k\b/i
+const RACE_NAME = /marathon|\brun\b|\brace\b|\bswim|triathlon|hyrox|ironman|ultra|trail|\d\s?k\b/i
 const PAGE_WORDS = /^(home ?page|home|register( now)?|registration|official (web)?site|welcome( to)?|event details?|overview|about( us)?)$/i
 
 type Json = Record<string, unknown>
@@ -34,6 +34,7 @@ const str = (v: unknown): string =>
 
 function sportOf(text: string): SportType {
   if (/hyrox/i.test(text)) return 'hyrox'
+  if (/\bswim(ming|athon)?\b|open[ -]water/i.test(text) && !/triathlon|aquathlon/i.test(text)) return 'swimming'
   if (/triathlon|ironman|duathlon|70\.3/i.test(text)) return 'triathlon'
   if (/spartan|obstacle|tough mudder|\bocr\b/i.test(text)) return 'ocr'
   if (/cycl|gran fondo|\bride\b|brevet/i.test(text)) return 'cycling'

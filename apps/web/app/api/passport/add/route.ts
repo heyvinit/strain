@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
       category_position: categoryPosition || null,
       category: category || null,
       timing_platform: platform || null,
-      sport: ['running','hyrox','triathlon','ocr','cycling','other'].includes(sport) ? sport : 'running',
+      sport: ['running','hyrox','triathlon','swimming','ocr','cycling','other'].includes(sport) ? sport : 'running',
       result_url: result_url || null,
       city: city || null,
       country: country || null,

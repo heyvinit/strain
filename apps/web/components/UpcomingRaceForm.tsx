@@ -28,6 +28,8 @@ const LINK = /^(https?:\/\/|www\.)\S+$|^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i
 export default function UpcomingRaceForm({ onSave }: { onSave: (race: UpcomingRace) => Promise<void> }) {
   const [events, setEvents] = useState<Events | null>(null)
   const [query, setQuery] = useState('')
+  /** The search whose full list is open. */
+  const [showAll, setShowAll] = useState('')
   const [picked, setPicked] = useState<{ event: RaceEvent; fromLink: boolean } | null>(null)
   const [manual, setManual] = useState<{ raceName: string; resultUrl: string } | null>(null)
   const [reading, setReading] = useState(false)
@@ -39,7 +41,9 @@ export default function UpcomingRaceForm({ onSave }: { onSave: (race: UpcomingRa
 
   const text = query.trim()
   const isLink = LINK.test(text)
-  const results = events ? (text ? (isLink ? [] : events.searchEvents(text)) : events.suggestedEvents()) : []
+  const search = events && text && !isLink ? events.searchEvents(text, showAll === text ? 100 : 6) : null
+  const results = search ? search.events : events && !text ? events.suggestedEvents() : []
+  const heading = !text ? 'Popular races' : search?.guess ? 'Did you mean' : ''
 
   async function readLink() {
     const known = events?.eventByUrl(text)
@@ -106,9 +110,9 @@ export default function UpcomingRaceForm({ onSave }: { onSave: (race: UpcomingRa
         </button>
       ) : (
         <>
-          {!text && results.length > 0 && <p className="mt-6 mb-2 px-1 text-xs font-semibold text-[#666]">Popular races</p>}
+          {heading && results.length > 0 && <p className="mt-6 mb-2 px-1 text-xs font-semibold text-[#666]">{heading}</p>}
           {results.length > 0 && (
-            <ul className={`flex flex-col overflow-hidden rounded-3xl border border-[#EBEBEB] bg-white p-1 ${text ? 'mt-3' : ''}`}>
+            <ul className={`flex flex-col overflow-hidden rounded-3xl border border-[#EBEBEB] bg-white p-1 ${heading ? '' : 'mt-3'}`}>
               {results.map(event => (
                 <li key={event.id}>
                   <button
@@ -126,7 +130,12 @@ export default function UpcomingRaceForm({ onSave }: { onSave: (race: UpcomingRa
               ))}
             </ul>
           )}
-          <p role="status" className="sr-only">{text && events ? `${results.length} races found` : ''}</p>
+          {search && search.total > results.length && (
+            <button type="button" onClick={() => setShowAll(text)} className="mt-3 h-12 w-full rounded-2xl border border-[#EBEBEB] bg-white text-sm font-semibold text-[#111]">
+              Show all {search.total} races
+            </button>
+          )}
+          <p role="status" className="sr-only">{text && events ? `${search?.guess && results.length ? 'Did you mean: ' : ''}${results.length} ${results.length === 1 ? 'race' : 'races'} found` : ''}</p>
           {text && events && results.length === 0 && (
             <p className="mt-3 rounded-3xl border border-[#EBEBEB] bg-white p-5 text-sm text-[#666]">
               <span className="block font-semibold text-[#111]">We don’t have that race yet</span>

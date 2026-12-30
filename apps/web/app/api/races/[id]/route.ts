@@ -87,7 +87,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       category_position: categoryPosition ?? null,
       category: category ?? null,
       status: status || undefined,
-      sport: ['running','hyrox','triathlon','ocr','cycling','other'].includes(sport) ? sport : undefined,
+      sport: ['running','hyrox','triathlon','swimming','ocr','cycling','other'].includes(sport) ? sport : undefined,
       country: country ?? null,
       result_url: result_url !== undefined ? (result_url || null) : undefined,
     })
