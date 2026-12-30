@@ -141,7 +141,7 @@ function classifyPairs(pairs: Record<string, string>): { data: Partial<RaceData>
   return { data, netTimeLabeled }
 }
 
-function isLeaderboard($: CheerioAPI): boolean {
+export function isLeaderboard($: CheerioAPI): boolean {
   // Identify splits/checkpoint tables (individual result pages) — skip their rows
   const splitsTbodies = new Set<unknown>()
   $('table').each((_, table) => {
@@ -155,6 +155,8 @@ function isLeaderboard($: CheerioAPI): boolean {
   let timeRowCount = 0
   $('table tbody tr, [class*="result-row"], [class*="runner-row"]').each((_, el) => {
     if (splitsTbodies.has($(el).parent()[0])) return
+    // "10 km | 00:56:18" is one runner's split, not another runner
+    if (/^\s*(\d+(\.\d+)?\s*(km|k|mi|m)\b|start|finish|(half|full) marathon)/i.test($(el).children().first().text())) return
     TIME_REGEX.lastIndex = 0
     if (TIME_REGEX.test($(el).text())) timeRowCount++
   })

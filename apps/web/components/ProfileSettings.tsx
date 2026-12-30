@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { Pencil, Camera, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { logout } from '@/app/actions'
+import { compressImage } from '@/lib/compress-image'
 
 interface Props {
   name: string | null
@@ -59,15 +60,16 @@ export default function ProfileSettings({ name, username, avatarUrl, email, emai
     if (!file) return
     setAvatarUploading(true)
     setAvatarError('')
-    const form = new FormData()
-    form.append('file', file)
     try {
+      // Phone photos are far over the upload limit until they're resized
+      const form = new FormData()
+      form.append('file', await compressImage(file, 800), 'avatar.jpg')
       const res = await fetch('/api/user/avatar', { method: 'POST', body: form })
       const json = await res.json()
       if (!json.success) { setAvatarError(json.error ?? 'Upload failed'); setAvatarUploading(false); return }
       setCurrentAvatar(json.avatarUrl)
     } catch {
-      setAvatarError('Something went wrong')
+      setAvatarError('That photo couldn\'t be uploaded. Try a JPG or PNG.')
     }
     setAvatarUploading(false)
   }

@@ -1,6 +1,7 @@
 import { Resend } from 'resend'
 
-const FROM = 'hello@myrace.fyi'
+// myrace.fyi isn't set up for sending yet; getstrain.app is
+const FROM = 'Myrace <hello@getstrain.app>'
 const BASE_URL = 'https://myrace.fyi'
 
 function getResendClient() {
@@ -8,6 +9,15 @@ function getResendClient() {
   if (!apiKey) throw new Error('RESEND_API_KEY is not configured')
   return new Resend(apiKey)
 }
+
+// Resend reports failures in its return value instead of throwing
+async function send(resend: Resend, email: { from: string; to: string; subject: string; html: string }) {
+  const { error } = await resend.emails.send(email)
+  if (error) throw new Error(`${error.name}: ${error.message}`)
+}
+
+const escapeHtml = (s: string) =>
+  s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 
 // ─── Shared styles ─────────────────────────────────────────────────────────────
 
@@ -65,10 +75,10 @@ export async function sendPreRaceEmail({
 
   const html = base(`
     <p style="${styles.label}">Race day in 2 days</p>
-    <h1 style="${styles.h1}">You've got this, ${firstName}. 🔥</h1>
+    <h1 style="${styles.h1}">You've got this, ${escapeHtml(firstName)}. 🔥</h1>
     <hr style="${styles.divider}"/>
     <p style="${styles.p}">
-      <strong style="color:#111;">${raceName}</strong> is on <strong style="color:#111;">${formattedDate}</strong>.
+      <strong style="color:#111;">${escapeHtml(raceName)}</strong> is on <strong style="color:#111;">${formattedDate}</strong>.
       Time to rest up, fuel well, and trust your training.
     </p>
     <div style="margin-bottom:24px;">
@@ -78,13 +88,13 @@ export async function sendPreRaceEmail({
       </span>
       <span style="${styles.stat}">
         <span style="${styles.statLbl}">Distance</span>
-        <span style="${styles.statVal}">${distance}</span>
+        <span style="${styles.statVal}">${escapeHtml(distance)}</span>
       </span>
     </div>
     <a href="${BASE_URL}/dashboard/races/${raceId}" style="${styles.cta}">View race details</a>
   `)
 
-  await resend.emails.send({
+  await send(resend, {
     from: FROM,
     to,
     subject: `2 days to go — ${raceName} 🏁`,
@@ -111,7 +121,7 @@ export async function sendPostRaceEmail({
 
   const html = base(`
     <p style="${styles.label}">How did it go?</p>
-    <h1 style="${styles.h1}">Add your ${raceName} result 🎉</h1>
+    <h1 style="${styles.h1}">Add your ${escapeHtml(raceName)} result 🎉</h1>
     <hr style="${styles.divider}"/>
     <p style="${styles.p}">
       Your race on <strong style="color:#111;">${formattedDate}</strong> has passed.
@@ -124,13 +134,13 @@ export async function sendPostRaceEmail({
       </span>
       <span style="${styles.stat}">
         <span style="${styles.statLbl}">Distance</span>
-        <span style="${styles.statVal}">${distance}</span>
+        <span style="${styles.statVal}">${escapeHtml(distance)}</span>
       </span>
     </div>
     <a href="${BASE_URL}/dashboard/add" style="${styles.cta}">Add your result</a>
   `)
 
-  await resend.emails.send({
+  await send(resend, {
     from: FROM,
     to,
     subject: `How did ${raceName} go? Add your result 🏅`,
@@ -156,19 +166,19 @@ export async function sendClubJoinRequestEmail({
 
   const html = base(`
     <p style="${styles.label}">New join request</p>
-    <h1 style="${styles.h1}">Someone wants to join ${clubName}</h1>
+    <h1 style="${styles.h1}">Someone wants to join ${escapeHtml(clubName)}</h1>
     <hr style="${styles.divider}"/>
     <p style="${styles.p}">
-      Hey ${firstName}, <strong style="color:#111;">${requesterName}</strong> (@${requesterUsername})
-      has requested to join <strong style="color:#111;">${clubName}</strong> on myrace.fyi.
+      Hey ${escapeHtml(firstName)}, <strong style="color:#111;">${escapeHtml(requesterName)}</strong> (@${escapeHtml(requesterUsername)})
+      has requested to join <strong style="color:#111;">${escapeHtml(clubName)}</strong> on myrace.fyi.
     </p>
     <a href="${approveUrl}" style="${styles.cta}">Review request →</a>
     <p style="font-size:13px;color:#bbb;margin-top:20px;">
-      You're the admin of ${clubName}. Only you can approve or decline this request.
+      You're the admin of ${escapeHtml(clubName)}. Only you can approve or decline this request.
     </p>
   `)
 
-  await resend.emails.send({
+  await send(resend, {
     from: FROM,
     to,
     subject: `${requesterName} wants to join ${clubName} on myrace.fyi`,

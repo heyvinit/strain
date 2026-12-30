@@ -229,32 +229,19 @@ export default function AddRacePage() {
 
   // ── Helpers ──────────────────────────────────────────────────────────────────
 
-  /** Best-effort extraction of race name + year from a URL when scraping fails */
-  function extractFromUrl(urlStr: string): { raceName: string; raceDate: string } {
+  /** A race name spelled out in the link, such as /tata-mumbai-marathon/. Ignores codes and ids. */
+  function nameFromUrl(urlStr: string): string {
     try {
-      const u = new URL(urlStr)
-      const segments = u.pathname.split('/').filter(Boolean)
-      const yearSeg = segments.find(s => /^20\d{2}$/.test(s))
-      const nameSeg = segments
-        .filter(s => !/^20\d{2}$/.test(s) && !/^\d+$/.test(s) && s.length > 3)
-        .sort((a, b) => b.length - a.length)[0]
-      const raceName = nameSeg
-        ? decodeURIComponent(nameSeg).replace(/[-_+]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).trim()
-        : ''
-      const raceDate = yearSeg ? `${yearSeg}-01-01` : ''
-      return { raceName, raceDate }
+      const words = new URL(urlStr).pathname.split('/')
+        .find(s => /^[a-z]{2,}([-_+][a-z0-9]+)+$/i.test(s) && /marathon|run|race|triathlon|hyrox|half|ultra/i.test(s))
+      return words ? words.replace(/[-_+]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : ''
     } catch {
-      return { raceName: '', raceDate: '' }
+      return ''
     }
   }
 
   function fallbackToManual(fromUrl: string) {
-    const extracted = extractFromUrl(fromUrl)
-    setManual(m => ({
-      ...m,
-      raceName: extracted.raceName,
-      raceDate: extracted.raceDate,
-    }))
+    setManual(m => ({ ...m, raceName: nameFromUrl(fromUrl), raceDate: '' }))
     setScrapeSourceUrl(fromUrl)
     setScrapeFallback(true)
     setUrlStep('input')
@@ -624,7 +611,7 @@ export default function AddRacePage() {
                     />
                     <div className="h-px mt-2" style={{ background: '#EBEBEB' }} />
                     <p className="text-xs mt-2" style={{ color: '#666' }}>
-                      Works with Webscorer, NYRR, Athlinks, mysamay.in and more
+                      Works with Racetik, mysamay, iFinish, Hyrox, Athlinks and more
                     </p>
                   </div>
                   {urlStep === 'error' && (
@@ -664,6 +651,11 @@ export default function AddRacePage() {
                     <p className="text-xs font-semibold" style={{ color: '#666' }}>
                       Confirm your result
                     </p>
+                    {(!preview.raceName || !preview.raceDate || !preview.distance) && (
+                      <p className="text-xs -mt-2" style={{ color: '#B33400' }}>
+                        This page doesn&apos;t show everything. Please fill in the empty fields.
+                      </p>
+                    )}
 
                     {/* Race name — editable */}
                     <div>
@@ -714,7 +706,8 @@ export default function AddRacePage() {
                   </div>
                   <button
                     onClick={handleUrlSave}
-                    className="w-full py-4 rounded-2xl font-semibold text-white text-sm mb-3"
+                    disabled={!preview.raceName.trim() || !preview.distance.trim()}
+                    className="w-full py-4 rounded-2xl font-semibold text-white text-sm mb-3 disabled:opacity-40"
                     style={{ background: '#111' }}
                   >
                     Add race
@@ -752,7 +745,7 @@ export default function AddRacePage() {
                       Couldn&apos;t read that link automatically
                     </p>
                     <p className="text-xs mt-0.5" style={{ color: '#666' }}>
-                      We pre-filled what we could — fill in the rest and save.
+                      Add your result below. We&apos;ll keep the link with it.
                     </p>
                   </div>
                 </div>

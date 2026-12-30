@@ -67,14 +67,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
 
         if (account.provider === 'google') {
+          let avatar: string | null = p.picture || null
           const { data: existing } = await supabaseAdmin
-            .from('users').select('id, username').eq('google_id', p.sub).maybeSingle()
+            .from('users').select('id, username, email, avatar_url').eq('google_id', p.sub).maybeSingle()
 
           if (existing) {
+            // Keep a photo or email the athlete set on Myrace; Google's are only the defaults
+            const uploaded = existing.avatar_url?.includes('/storage/v1/object/public/avatars/')
+            avatar = uploaded ? existing.avatar_url : avatar
             await supabaseAdmin.from('users').update({
               name: p.name || null,
-              avatar_url: p.picture || null,
-              email: p.email || null,
+              avatar_url: avatar,
+              email: existing.email || p.email || null,
               updated_at: new Date().toISOString(),
             }).eq('id', existing.id)
 
@@ -95,7 +99,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             token.username = username
           }
 
-          token.avatar = p.picture || null
+          token.avatar = avatar
         }
       }
 

@@ -7,8 +7,10 @@ import { parseAthlinks } from './parsers/athlinks'
 import { parseIfinish } from './parsers/ifinish'
 import { parseSportstiming } from './parsers/sportstiming'
 
-import { parseGeneric } from './parsers/generic'
+import { isLeaderboard, parseGeneric } from './parsers/generic'
 import { parseNyrr } from './parsers/nyrr'
+import { htmlToLines, parseText, toIsoDate } from './parsers/text'
+import { assertPublicUrl } from './public-url'
 
 // ─── Field cleaners ───────────────────────────────────────────────────────────
 
@@ -43,7 +45,8 @@ function cleanRaceData(data: RaceData): RaceData {
   return {
     ...data,
     raceName: data.raceName.trim(),
-    raceDate: data.raceDate.trim(),
+    // The date field on the add screen only accepts YYYY-MM-DD
+    raceDate: toIsoDate(data.raceDate),
     runnerName: data.runnerName.trim(),
     bibNumber: data.bibNumber ? extractNumber(data.bibNumber) : '',
     netTime: data.netTime ? extractTime(data.netTime) : '',
@@ -130,20 +133,38 @@ async function launchBrowser() {
   }
 }
 
-async function fetchWithPuppeteer(url: string): Promise<string> {
+interface RenderedPage { html: string; text: string }
+
+async function fetchWithPuppeteer(url: string): Promise<RenderedPage> {
   const browser = await launchBrowser()
   try {
     const page = await browser.newPage()
     await page.setUserAgent(HEADERS['User-Agent'])
     await page.setViewport({ width: 390, height: 844 })
-    await page.goto(url, { waitUntil: 'networkidle2', timeout: 25000 })
-    await new Promise(r => setTimeout(r, 2000))
-    return await page.content()
+
+    // Only the text matters, and nothing on the page may reach a private address.
+    await page.setRequestInterception(true)
+    page.on('request', async req => {
+      try {
+        if (['image', 'media', 'font'].includes(req.resourceType())) return await req.abort()
+        if (/^https?:/.test(req.url())) await assertPublicUrl(req.url())
+        await req.continue()
+      } catch {
+        await req.abort().catch(() => {})
+      }
+    })
+
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 25000 })
+    // Ready as soon as a finish time is on screen, rather than when the network goes quiet
+    await page
+      .waitForFunction(() => /\d{1,2}:\d{2}:\d{2}/.test(document.body?.innerText ?? ''), { timeout: 15000 })
+      .catch(() => {})
+    await new Promise(r => setTimeout(r, 800))
+    return { html: await page.content(), text: await page.evaluate(() => document.body?.innerText ?? '') }
   } finally {
     await browser.close()
   }
 }
-
 
 // Check if Axios HTML is clearly just a JS shell (fast sanity check)
 function looksLikeJsShell(html: string): boolean {
@@ -162,11 +183,11 @@ function looksLikeJsShell(html: string): boolean {
 async function fetchHtml(
   url: string,
   platform: Platform
-): Promise<{ html: string; usedPuppeteer: boolean }> {
+): Promise<{ html: string; text?: string; usedPuppeteer: boolean }> {
   // Known JS platforms: skip Axios entirely, go straight to Puppeteer
   if (JS_PLATFORMS.includes(platform)) {
     console.log(`[scraper] Known JS platform (${platform}), using Puppeteer directly`)
-    return { html: await fetchWithPuppeteer(url), usedPuppeteer: true }
+    return { ...(await fetchWithPuppeteer(url)), usedPuppeteer: true }
   }
 
   // Known static platforms: Axios only, no Puppeteer fallback needed
@@ -193,7 +214,7 @@ async function fetchHtml(
 
   console.log('[scraper] Static HTML is a JS shell, falling back to Puppeteer...')
   try {
-    return { html: await fetchWithPuppeteer(url), usedPuppeteer: true }
+    return { ...(await fetchWithPuppeteer(url)), usedPuppeteer: true }
   } catch {
     // Puppeteer failed — return the Axios HTML anyway and let the parser try
     console.log('[scraper] Puppeteer also failed, using Axios HTML as last resort')
@@ -208,6 +229,34 @@ function axiosError(err: unknown): Error {
   if (e.code === 'ENOTFOUND' || e.code === 'ECONNREFUSED')
     return new Error('Could not reach this website. Please check the URL.')
   return new Error('Failed to fetch the page. The site may be temporarily down.')
+}
+
+// ─── Reading ──────────────────────────────────────────────────────────────────
+
+async function readPage(html: string, text: string | undefined, url: string, platform: Platform): Promise<ScrapeResult> {
+  const $ = cheerio.load(html)
+
+  let result: ScrapeResult | null = null
+  switch (platform) {
+    case 'webscorer':  result = parseWebscorer($, url); break
+    case 'raceresult': result = parseRaceResult($, url); break
+    case 'athlinks':   result = parseAthlinks($, url); break
+    case 'ifinish':    result = parseIfinish($, url); break
+  }
+  if (result?.success && result.data?.netTime) return result
+  if (result?.isLeaderboardPage || isLeaderboard($)) {
+    return { success: false, isLeaderboardPage: true, error: 'leaderboard' }
+  }
+
+  const headings = [
+    $('meta[property="og:title"]').attr('content'), $('title').text(),
+    ...$('h1, h2').map((_, el) => $(el).text()).get().slice(0, 6),
+  ].map(h => (h ?? '').replace(/\s+/g, ' ').trim()).filter(Boolean)
+  const data = parseText(text ? text.split('\n') : htmlToLines($), url, headings)
+  if (data) return { success: true, data }
+
+  // Labels didn't match: last resort is the AI reader
+  return parseGeneric($, url, html)
 }
 
 // ─── Main export ──────────────────────────────────────────────────────────────
@@ -237,12 +286,20 @@ export async function scrapeRaceResult(url: string): Promise<ScrapeResult> {
     return result
   }
 
+  try {
+    await assertPublicUrl(normalizedUrl)
+  } catch {
+    return { success: false, error: 'Could not reach this website. Please check the URL.' }
+  }
+
   let html: string
+  let text: string | undefined
   let usedPuppeteer = false
 
   try {
     const fetched = await fetchHtml(normalizedUrl, platform)
     html = fetched.html
+    text = fetched.text
     usedPuppeteer = fetched.usedPuppeteer
   } catch (err: unknown) {
     return { success: false, error: err instanceof Error ? err.message : 'Failed to fetch the page.' }
@@ -250,15 +307,17 @@ export async function scrapeRaceResult(url: string): Promise<ScrapeResult> {
 
   console.log(`[scraper] platform=${platform} puppeteer=${usedPuppeteer} html=${html.length}`)
 
-  const $ = cheerio.load(html)
+  let result = await readPage(html, text, normalizedUrl, platform)
 
-  let result: ScrapeResult
-  switch (platform) {
-    case 'webscorer':    result = parseWebscorer($, normalizedUrl); break
-    case 'raceresult':  result = parseRaceResult($, normalizedUrl); break
-    case 'athlinks':    result = parseAthlinks($, normalizedUrl); break
-    case 'ifinish':     result = parseIfinish($, normalizedUrl); break
-    default:            result = await parseGeneric($, normalizedUrl, html); break
+  // The plain page held no result, or only part of one: open it in a browser and read it again.
+  if (!usedPuppeteer && (!result.success || (platform === 'generic' && !result.data?.bibNumber))) {
+    try {
+      const page = await fetchWithPuppeteer(normalizedUrl)
+      const second = await readPage(page.html, page.text, normalizedUrl, platform)
+      if (second.success) result = second
+    } catch (err) {
+      console.error('[scraper] browser retry failed', err)
+    }
   }
 
   if (!result.success && result.isLeaderboardPage) {

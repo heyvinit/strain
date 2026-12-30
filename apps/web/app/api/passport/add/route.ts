@@ -7,10 +7,10 @@ import { recalcPBs } from '@/lib/pb'
 // Maps distance string to meters for sorting
 function toMeters(distance: string): number {
   const lower = distance.toLowerCase()
-  if (lower.includes('42') || lower.includes('marathon') && !lower.includes('half')) return 42200
-  if (lower.includes('21') || lower.includes('half')) return 21100
-  if (lower.includes('10')) return 10000
-  if (lower.includes('5')) return 5000
+  if (lower.includes('half') && !lower.includes('iron')) return 21100
+  if (/\bmarathon\b/.test(lower) && !lower.includes('ultra')) return 42200
+  const m = lower.match(/(\d+(?:\.\d+)?)\s*(km?|mi(?:les?)?)\b/)
+  if (m) return Math.round(Number(m[1]) * (m[2].startsWith('mi') ? 1609.34 : 1000))
   return 0
 }
 

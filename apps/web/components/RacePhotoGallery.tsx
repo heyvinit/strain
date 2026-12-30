@@ -3,36 +3,8 @@
 import { useState, useRef } from 'react'
 import { Camera, X, Star, Trash2, ChevronLeft, ChevronRight } from 'lucide-react'
 import NextImage from 'next/image'
+import { compressImage } from '@/lib/compress-image'
 import type { DbRacePhoto } from '@/lib/supabase'
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-/** Compress + resize before upload — major speed improvement */
-async function compressImage(file: File): Promise<Blob> {
-  const MAX_WIDTH = 1600
-  const QUALITY = 0.82
-  return new Promise((resolve, reject) => {
-    const img = document.createElement('img')
-    const url = URL.createObjectURL(file)
-    img.onload = () => {
-      const scale = Math.min(1, MAX_WIDTH / img.naturalWidth)
-      const w = Math.round(img.naturalWidth * scale)
-      const h = Math.round(img.naturalHeight * scale)
-      const canvas = document.createElement('canvas')
-      canvas.width = w
-      canvas.height = h
-      canvas.getContext('2d')!.drawImage(img, 0, 0, w, h)
-      canvas.toBlob(
-        blob => (blob ? resolve(blob) : reject(new Error('Compression failed'))),
-        'image/jpeg',
-        QUALITY
-      )
-      URL.revokeObjectURL(url)
-    }
-    img.onerror = reject
-    img.src = url
-  })
-}
 
 // ─── Component ────────────────────────────────────────────────────────────────
 

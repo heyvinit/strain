@@ -11,6 +11,7 @@ export interface RaceData {
   categoryPosition?: string
   category?: string
   platform: string
+  sport?: string
 }
 
 export interface ScrapeResult {
