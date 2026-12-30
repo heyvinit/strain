@@ -2,13 +2,14 @@
 
 import dynamic from 'next/dynamic'
 import { useState } from 'react'
-import { ArrowLeft, Link2, PenLine, Loader2, ChevronRight, Zap } from 'lucide-react'
+import { ArrowLeft, Link2, Search, PenLine, Loader2, ChevronRight, Zap } from 'lucide-react'
 import { DistancePicker, Field, SPORT_DISTANCES, SportPicker } from '@/components/RaceFields'
 import type { SportKey } from '@/components/RaceFields'
 import type { Added } from '@/components/RaceAdded'
 import type { DbUserRace } from '@/lib/supabase'
 import UpcomingRaceForm from '@/components/UpcomingRaceForm'
 import ResultLinks from '@/components/ResultLinks'
+import ResultFinder from '@/components/ResultFinder'
 import ScreenHeader from '@/components/ScreenHeader'
 
 // Brings the whole race list with it, for the logo
@@ -17,7 +18,7 @@ const RaceAdded = dynamic(() => import('@/components/RaceAdded'))
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
 type TopTab = 'upcoming' | 'past'
-type PastMethod = null | 'url' | 'manual' | 'strava'
+type PastMethod = null | 'find' | 'url' | 'manual' | 'strava'
 
 interface StravaRace {
   stravaActivityId: number
@@ -210,6 +211,12 @@ function AddRace({ start, onAgain }: { start: Start; onAgain: (next: Start) => v
             <>
               {[
                 {
+                  key: 'find' as const,
+                  icon: <Search size={18} style={{ color: '#B33400' }} />,
+                  title: 'Find my result',
+                  sub: 'Search the race, we’ll look for your name',
+                },
+                {
                   key: 'url' as const,
                   icon: <Link2 size={18} style={{ color: '#B33400' }} />,
                   title: 'Paste result links',
@@ -264,6 +271,16 @@ function AddRace({ start, onAgain }: { start: Start; onAgain: (next: Start) => v
                 </button>
               ))}
             </>
+          )}
+
+          {/* ── Find my result ── */}
+          {pastMethod === 'find' && (
+            <ResultFinder
+              onBack={() => setPastMethod(null)}
+              onPaste={() => setPastMethod('url')}
+              onManual={raceName => { setManual(m => ({ ...m, raceName })); setPastMethod('manual') }}
+              onAdded={races => setAdded(races.length === 1 ? savedRace(races[0]) : { count: races.length })}
+            />
           )}
 
           {/* ── Result links ── */}

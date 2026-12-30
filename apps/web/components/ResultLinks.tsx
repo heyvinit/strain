@@ -50,7 +50,7 @@ function nameFromUrl(url: string): string {
 }
 
 const site = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url } }
-const sameLink = (url: string) => url.trim().replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')
+export const sameLink = (url: string) => url.trim().replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`)
   .toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const TIME = /^(\d{1,2}:)?\d{1,2}:\d{2}$/

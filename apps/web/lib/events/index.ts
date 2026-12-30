@@ -29,7 +29,7 @@ export interface RaceEvent {
   aliases?: string
 }
 
-const EVENTS = races as RaceEvent[]
+export const EVENTS = races as RaceEvent[]
 const SUGGESTED = ['tata-mumbai-marathon', 'new-delhi-marathon', 'hyrox-bengaluru', 'tcs-world-10k', 'ladakh-marathon', 'berlin-marathon']
 
 const nameKey = (s: string) => words(s).filter(w => !/^20\d\d$/.test(w)).join(' ')
