@@ -49,7 +49,7 @@ export function demoRaces(): DbUserRace[] {
   const today = new Date().toISOString().slice(0, 10)
   const races = [
     race('tata-mumbai-marathon', 'Tata Mumbai Marathon', nextMumbaiMarathon(), 'running', 'Marathon (42.2km)', null, { bib_number: '4217', result_url: MUMBAI, photo_url: photo('running/6') }),
-    race('hyrox-bengaluru-2027', 'HYROX Bengaluru', '2027-05-12', 'hyrox', 'Singles', null, { city: 'Bengaluru', result_url: 'https://hyrox.com/event/hyrox-bengaluru/', photo_url: photo('hyrox/3') }),
+    race('hyrox-bengaluru-2027', 'HYROX Bengaluru', '2027-05-19', 'hyrox', 'Singles', null, { city: 'Bengaluru', result_url: 'https://hyrox.com/event/hyrox-bengaluru/', photo_url: photo('hyrox/3') }),
     race('berlin-marathon-2027', 'Berlin Marathon', '2027-09-26', 'running', 'Marathon (42.2km)', null, { city: 'Berlin', country: 'Germany', result_url: 'https://www.bmw-berlin-marathon.com/en/', photo_url: photo('running/4') }),
     race('delhi-half-2026', 'Vedanta Delhi Half Marathon', '2026-10-18', 'running', 'Half Marathon (21.1km)', '01:31:48', { city: 'New Delhi', pace: '4:21/km', overall_position: '1212', category: 'M30-34', category_position: '238', bib_number: '11804', result_url: DELHI, photo_url: photo('running/5') }),
     race('hyrox-mumbai-2026', 'HYROX Mumbai', '2026-09-19', 'hyrox', 'Singles', '01:14:09', { category: 'M30-34', overall_position: '296', result_url: HYROX, photo_url: photo('hyrox/1') }),

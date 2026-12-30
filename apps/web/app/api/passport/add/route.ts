@@ -3,16 +3,7 @@ import { revalidatePath } from 'next/cache'
 import { auth } from '@/auth'
 import { supabaseAdmin } from '@/lib/supabase'
 import { recalcPBs } from '@/lib/pb'
-
-// Maps distance string to meters for sorting
-function toMeters(distance: string): number {
-  const lower = distance.toLowerCase()
-  if (lower.includes('half') && !lower.includes('iron')) return 21100
-  if (/\bmarathon\b/.test(lower) && !lower.includes('ultra')) return 42200
-  const m = lower.match(/(\d+(?:\.\d+)?)\s*(km?|mi(?:les?)?)\b/)
-  if (m) return Math.round(Number(m[1]) * (m[2].startsWith('mi') ? 1609.34 : 1000))
-  return 0
-}
+import { distanceMeters } from '@/lib/races'
 
 // Parse "January 15, 2025" or "2025-01-15" into ISO date string
 function parseDate(raw: string): string | null {
@@ -34,7 +25,7 @@ export async function POST(req: NextRequest) {
   const {
     raceName, raceDate, runnerName, bibNumber, distance,
     netTime, gunTime, pace, overallPosition, categoryPosition,
-    category, platform, result_url, status, sport, country,
+    category, platform, result_url, status, sport, city, country,
     stravaActivityId,
   } = body
 
@@ -49,7 +40,7 @@ export async function POST(req: NextRequest) {
       race_name: raceName,
       race_date: parseDate(raceDate),
       distance,
-      distance_meters: toMeters(distance),
+      distance_meters: distanceMeters(distance),
       net_time: netTime || null,
       gun_time: gunTime || null,
       pace: pace || null,
@@ -60,6 +51,7 @@ export async function POST(req: NextRequest) {
       timing_platform: platform || null,
       sport: ['running','hyrox','triathlon','ocr','cycling','other'].includes(sport) ? sport : 'running',
       result_url: result_url || null,
+      city: city || null,
       country: country || null,
       strava_activity_id: stravaActivityId || null,
       status: status === 'upcoming' ? 'upcoming' : 'completed',

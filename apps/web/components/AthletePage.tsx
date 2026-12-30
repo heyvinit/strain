@@ -3,16 +3,19 @@ import Link from 'next/link'
 import { RiArrowLeftLine, RiMapPinLine } from '@remixicon/react'
 import { ButtonLink } from '@/components/base/buttons/button'
 import type { DbUser, DbUserRace } from '@/lib/supabase'
+import { raceLogo } from '@/lib/events'
 import { parseLinks, socialKind } from '@/lib/links'
 import { toRaceRows } from '@/lib/race-rows'
 import { daysUntil, distanceLabel, formatDate, personalBests, sortRaces } from '@/lib/races'
 import { cx } from '@/utils/cx'
 import { computePassportStats, passportUser } from './PassportCard'
 import NextRace from './NextRace'
+import PassportPeek from './PassportPeek'
 import PassportFlip from './PassportFlip'
 import PersonalBests from './PersonalBests'
 import { LinkButtons, SocialIcons } from './ProfileLinks'
 import RaceList from './RaceList'
+import RaceLogo from './RaceLogo'
 import ShareDialog from './ShareDialog'
 
 /**
@@ -69,6 +72,11 @@ export default function AthletePage({ user, races, qrSvg, basePath, backHref, ph
           )}
 
           <SocialIcons links={links} />
+          {rows.length > 0 && (
+            <div className={cx(!phone && 'lg:hidden')}>
+              <PassportPeek user={passportUser(user)} stats={computePassportStats(races)} username={user.username} qrSvg={qrSvg} />
+            </div>
+          )}
           {!phone && <div className="hidden lg:block"><PassportFlip user={passportUser(user)} stats={computePassportStats(races)} username={user.username} qrSvg={qrSvg} /></div>}
         </section>
 
@@ -88,12 +96,6 @@ export default function AthletePage({ user, races, qrSvg, basePath, backHref, ph
             <p className="rounded-3xl bg-background-secondary-default px-5 py-12 text-center text-body-2-regular text-text-secondary">
               {name} hasn’t added a race yet.
             </p>
-          )}
-
-          {rows.length > 0 && (
-            <div className="mx-auto w-full max-w-[380px] lg:hidden">
-              <PassportFlip user={passportUser(user)} stats={computePassportStats(races)} username={user.username} qrSvg={qrSvg} />
-            </div>
           )}
 
           <footer className="flex flex-col items-center gap-3 border-t border-separator-border pt-8 text-center">
@@ -130,7 +132,8 @@ export function UpcomingRows({ races, racesPath }: { races: DbUserRace[]; racesP
         return (
           <li key={race.id}>
             <Link href={`${racesPath}/${race.id}`} className="no-shrink flex min-h-14 items-center justify-between gap-4 rounded-xl bg-background-primary-default px-4 py-2 shadow-card outline-none transition-colors hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-border-focus-ring">
-              <span className="min-w-0">
+              <RaceLogo src={raceLogo(race)} className="h-10 w-14 border border-separator-border p-1" />
+              <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 text-body-semibold">{race.race_name}</span>
                 <span className="line-clamp-2 text-body-regular text-text-secondary">{[distanceLabel(race), formatDate(race.race_date), race.city].filter(Boolean).join(' · ')}</span>
               </span>

@@ -12,6 +12,7 @@ import EmailPrompt from './EmailPrompt'
 import NextRace from './NextRace'
 import { computePassportStats, passportUser } from './PassportCard'
 import PassportFlip from './PassportFlip'
+import PassportPeek from './PassportPeek'
 import PersonalBests from './PersonalBests'
 import RaceList from './RaceList'
 import ShareDialog from './ShareDialog'
@@ -53,6 +54,14 @@ export default function DashboardHome({ user, races, qrSvg, racesPath, publicHre
             <ShareDialog username={user.username} qrSvg={qrSvg} className="h-11 rounded-[20px]" />
           </div>
         </div>
+
+        {rows.length > 0 && (
+          <div className="lg:hidden">
+            <PassportPeek user={passportUser(user)} stats={computePassportStats(races)} username={user.username} qrSvg={qrSvg}>
+              <ChangeStyle />
+            </PassportPeek>
+          </div>
+        )}
 
         {!user.email && <EmailPrompt userId={user.id} />}
 
@@ -118,7 +127,7 @@ export default function DashboardHome({ user, races, qrSvg, racesPath, publicHre
           </Section>
         )}
 
-        <div className="mx-auto w-full max-w-[380px] lg:hidden"><Passport user={user} races={races} qrSvg={qrSvg} /></div>
+        {rows.length === 0 && <div className="mx-auto w-full max-w-[380px] lg:hidden"><Passport user={user} races={races} qrSvg={qrSvg} /></div>}
       </div>
     </div>
   )
@@ -128,7 +137,11 @@ function Passport({ user, races, qrSvg }: { user: DbUser; races: DbUserRace[]; q
   return (
     <div className="flex flex-col gap-4">
       <PassportFlip user={passportUser(user)} stats={computePassportStats(races)} username={user.username} qrSvg={qrSvg} />
-      <ButtonLink href="/dashboard/passport/style" variant="secondary" leadingIcon={RiPaletteLine} className="h-11">Change passport style</ButtonLink>
+      <ChangeStyle />
     </div>
   )
+}
+
+function ChangeStyle() {
+  return <ButtonLink href="/dashboard/passport/style" variant="secondary" leadingIcon={RiPaletteLine} className="h-11">Change passport style</ButtonLink>
 }

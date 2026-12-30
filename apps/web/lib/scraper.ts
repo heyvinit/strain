@@ -104,10 +104,10 @@ const HEADERS = {
   'Upgrade-Insecure-Requests': '1',
 }
 
-async function fetchWithAxios(url: string): Promise<string> {
+async function fetchWithAxios(url: string, timeout = 15000): Promise<string> {
   const response = await axios.get(url, {
     headers: HEADERS,
-    timeout: 15000,
+    timeout,
     maxRedirects: 5,
     responseType: 'text',
   })
@@ -135,7 +135,8 @@ async function launchBrowser() {
 
 interface RenderedPage { html: string; text: string }
 
-async function fetchWithPuppeteer(url: string): Promise<RenderedPage> {
+/** `ready` matches the text that shows the page has loaded: a finish time, unless told otherwise. */
+async function fetchWithPuppeteer(url: string, ready = '\\d{1,2}:\\d{2}:\\d{2}', wait = 15000): Promise<RenderedPage> {
   const browser = await launchBrowser()
   try {
     const page = await browser.newPage()
@@ -157,7 +158,7 @@ async function fetchWithPuppeteer(url: string): Promise<RenderedPage> {
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 25000 })
     // Ready as soon as a finish time is on screen, rather than when the network goes quiet
     await page
-      .waitForFunction(() => /\d{1,2}:\d{2}:\d{2}/.test(document.body?.innerText ?? ''), { timeout: 15000 })
+      .waitForFunction((re: string) => new RegExp(re).test(document.body?.innerText ?? ''), { timeout: wait }, ready)
       .catch(() => {})
     await new Promise(r => setTimeout(r, 800))
     return { html: await page.content(), text: await page.evaluate(() => document.body?.innerText ?? '') }
@@ -257,6 +258,24 @@ async function readPage(html: string, text: string | undefined, url: string, pla
 
   // Labels didn't match: last resort is the AI reader
   return parseGeneric($, url, html)
+}
+
+// ─── Event pages ──────────────────────────────────────────────────────────────
+
+/** Opens an organiser's page for an upcoming race. */
+export async function openEventPage(raw: string): Promise<{ html: string; text?: string }> {
+  const url = /^https?:/i.test(raw.trim()) ? raw.trim() : `https://${raw.trim()}`
+  await assertPublicUrl(url)
+  // A site that refuses simple requests may still open in a browser; one that never answers won't
+  const html = await fetchWithAxios(url, 9000).catch(error => {
+    if (error?.response) return ''
+    throw error
+  })
+  if (html && !looksLikeJsShell(html)) return { html }
+  return fetchWithPuppeteer(url, '\\b20\\d\\d\\b', 6000).catch(error => {
+    if (html) return { html }
+    throw error
+  })
 }
 
 // ─── Main export ──────────────────────────────────────────────────────────────

@@ -4,6 +4,7 @@ import { auth } from '@/auth'
 import { supabaseAdmin } from '@/lib/supabase'
 import type { DbUserRace } from '@/lib/supabase'
 import { recalcPBs } from '@/lib/pb'
+import { distanceMeters } from '@/lib/races'
 import type { RaceData } from '@/lib/types'
 
 async function getOwner(raceId: string, userId: string) {
@@ -24,15 +25,6 @@ function parseDate(raw: string): string | null {
     if (!isNaN(d.getTime())) return d.toISOString().split('T')[0]
   } catch { /* */ }
   return null
-}
-
-function toMeters(distance: string): number {
-  const lower = distance.toLowerCase()
-  if (lower.includes('42') || (lower.includes('marathon') && !lower.includes('half'))) return 42200
-  if (lower.includes('21') || lower.includes('half')) return 21100
-  if (lower.includes('10')) return 10000
-  if (lower.includes('5')) return 5000
-  return 0
 }
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -86,7 +78,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       race_name: raceName,
       race_date: raceDate ? parseDate(raceDate) : undefined,
       distance: distance || undefined,
-      distance_meters: distance ? toMeters(distance) : undefined,
+      distance_meters: distance ? distanceMeters(distance) : undefined,
       net_time: netTime ?? null,
       gun_time: gunTime ?? null,
       pace: pace ?? null,

@@ -7,7 +7,7 @@ export type DistanceKey = 'fm' | 'hm' | '10k' | '5k' | 'other'
 /** Buckets a free-text running distance ("42.2K", "Half Marathon (21.1km)", "10K"). */
 export function distanceKey(distance: string): DistanceKey {
   const d = distance.toLowerCase().trim()
-  if (d.includes('ultra')) return 'other'
+  if (/ultra|relay/.test(d)) return 'other'
   if (d.includes('half')) return 'hm'
   if (d.includes('marathon')) return 'fm'
 
@@ -32,6 +32,16 @@ function measuredDistance(distance: string): { km: number; label: string } | nul
   if (!m || Number(m[1]) <= 0) return null
   const n = Number(m[1])
   return /^mi/i.test(m[2]) ? { km: n * 1.60934, label: `${n} mi` } : { km: n, label: `${n}K` }
+}
+
+/** Distance in metres for sorting; 0 when the text doesn't say. */
+export function distanceMeters(distance: string): number {
+  const d = distance.toLowerCase()
+  if (/relay/.test(d)) return 0
+  if (d.includes('half') && !d.includes('iron')) return 21100
+  if (/\bmarathon\b/.test(d) && !d.includes('ultra')) return 42200
+  const m = d.match(/(\d+(?:\.\d+)?)\s*(km?|mi(?:les?)?)\b/)
+  return m ? Math.round(Number(m[1]) * (m[2].startsWith('mi') ? 1609.34 : 1000)) : 0
 }
 
 export const SPORT_LABELS: Record<SportType, string> = {

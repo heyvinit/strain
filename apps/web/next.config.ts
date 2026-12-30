@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
   },
   outputFileTracingIncludes: {
     '/api/scrape': ['../../node_modules/@sparticuz/chromium/bin/**/*'],
+    '/api/event': ['../../node_modules/@sparticuz/chromium/bin/**/*'],
   },
 }
 

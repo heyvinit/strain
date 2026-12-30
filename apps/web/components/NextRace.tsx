@@ -5,7 +5,9 @@ import { ButtonLink } from '@/components/base/buttons/button'
 import type { DbUserRace } from '@/lib/supabase'
 import { normalizeUrl } from '@/lib/links'
 import { daysUntil, distanceLabel, formatDate, raceImage } from '@/lib/races'
+import { raceLogo } from '@/lib/events'
 import CalendarButton from './CalendarButton'
+import RaceLogo from './RaceLogo'
 
 /** The countdown. Followers get the date, bib and event page; the athlete also gets an edit button. */
 export default function NextRace({ race, racesPath, owner = false }: { race: DbUserRace; racesPath: string; owner?: boolean }) {
@@ -37,6 +39,7 @@ export default function NextRace({ race, racesPath, owner = false }: { race: DbU
         </div>
 
         <div>
+          <RaceLogo src={raceLogo(race)} className="mb-3 h-14 w-24" />
           <h2 className="text-[26px] leading-8 font-semibold tracking-tight text-balance">
             <Link href={`${racesPath}/${race.id}`} className="no-shrink rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-white">{race.race_name}</Link>
           </h2>

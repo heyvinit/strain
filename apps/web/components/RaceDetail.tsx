@@ -2,10 +2,12 @@ import Image from 'next/image'
 import { RiArrowLeftLine, RiArrowRightUpLine } from '@remixicon/react'
 import { ButtonLink } from '@/components/base/buttons/button'
 import type { DbRacePhoto, DbUserRace } from '@/lib/supabase'
+import { raceLogo } from '@/lib/events'
 import { normalizeUrl } from '@/lib/links'
 import { daysUntil, distanceLabel, formatDate, formatTime, raceImage } from '@/lib/races'
 import CalendarButton from './CalendarButton'
 import CopyButton from './CopyButton'
+import RaceLogo from './RaceLogo'
 import RacePhotoGallery from './RacePhotoGallery'
 
 /** One race: the time first, then the official proof, then the details. */
@@ -45,6 +47,7 @@ export default function RaceDetail({ race, photos, backHref, backLabel, isPb, ow
         <p className="numeral text-[68px] max-[380px]:text-[54px] sm:text-[92px]">
           {done ? formatTime(race.net_time) || 'Finished' : days === null ? 'Upcoming' : days > 0 ? `${days} ${days === 1 ? 'day' : 'days'}` : days === 0 ? 'Race day' : 'Result due'}
         </p>
+        <RaceLogo src={raceLogo(race)} className="mt-4 h-14 w-24" />
         <h1 className="mt-4 text-[24px] leading-8 font-semibold tracking-tight text-balance">{race.race_name}</h1>
         <p className="text-body-2-regular text-white/80">{[formatDate(race.race_date, 'long'), place].filter(Boolean).join(' · ')}</p>
       </article>
