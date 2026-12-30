@@ -1,4 +1,4 @@
-const CACHE = 'strain-v1'
+const CACHE = 'myrace-v1'
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', e => {

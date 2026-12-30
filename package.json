@@ -1,14 +1,14 @@
 {
-  "name": "strain",
+  "name": "myrace",
   "private": true,
   "packageManager": "pnpm@11.0.9",
   "scripts": {
-    "web": "pnpm --filter @strain/web",
-    "mobile": "pnpm --filter @strain/mobile",
-    "dev:web": "pnpm --filter @strain/web dev",
-    "dev:mobile": "pnpm --filter @strain/mobile start",
-    "build:web": "pnpm --filter @strain/web build",
-    "lint:web": "pnpm --filter @strain/web lint",
+    "web": "pnpm --filter @myrace/web",
+    "mobile": "pnpm --filter @myrace/mobile",
+    "dev:web": "pnpm --filter @myrace/web dev",
+    "dev:mobile": "pnpm --filter @myrace/mobile start",
+    "build:web": "pnpm --filter @myrace/web build",
+    "lint:web": "pnpm --filter @myrace/web lint",
     "lint": "expo lint"
   },
   "engines": {

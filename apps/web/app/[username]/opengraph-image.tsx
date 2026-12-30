@@ -41,8 +41,8 @@ export default async function Image({ params }: { params: Promise<{ username: st
 
   // MRZ line
   const user42 = username.toUpperCase().replace(/_/g, '<')
-  const prefix = `STRAIN<<${user42}`
-  const suffix = `ISSUED${issuedDate()}<<GETSTRAIN.APP`
+  const prefix = `MYRACE<<${user42}`
+  const suffix = `ISSUED${issuedDate()}<<MYRACE.FYI`
   const padLen = Math.max(0, 60 - prefix.length - suffix.length)
   const mrz = `${prefix}${'<'.repeat(padLen)}${suffix}`
 
@@ -69,10 +69,10 @@ export default async function Image({ params }: { params: Promise<{ username: st
                 Athlete Passport
               </span>
               <span style={{ color: '#3a3a3a', fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase' }}>
-                STRAIN · GETSTRAIN.APP
+                MYRACE · MYRACE.FYI
               </span>
             </div>
-            <span style={{ color: '#1e1e1e', fontSize: 22, fontWeight: 700, letterSpacing: '0.06em' }}>STRAIN</span>
+            <span style={{ color: '#1e1e1e', fontSize: 22, fontWeight: 700, letterSpacing: '0.06em' }}>MYRACE.FYI</span>
           </div>
 
           {/* Identity */}

@@ -9,6 +9,7 @@ import 'react-native-reanimated';
 
 import { SplashAnimator } from '@/components/SplashAnimator';
 import { AddedRacesProvider } from '@/lib/addedRaces';
+import { AuthProvider } from '@/lib/auth';
 import { useAppFonts } from '@/lib/useAppFonts';
 import { colors } from '@/lib/theme';
 
@@ -18,7 +19,7 @@ export const unstable_settings = {
   anchor: '(tabs)',
 };
 
-const StrainDarkTheme = {
+const MyraceDarkTheme = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
@@ -33,35 +34,39 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>
-      <BottomSheetModalProvider>
-        <ThemeProvider value={StrainDarkTheme}>
-          <AddedRacesProvider>
-            <Stack screenOptions={{ contentStyle: { backgroundColor: colors.bg } }}>
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen
-                name="race/[id]"
-                options={{ headerShown: false, animation: 'slide_from_right' }}
-              />
-              <Stack.Screen
-                name="add-race"
-                options={{
-                  headerShown: false,
-                  presentation: 'modal',
-                  animation: 'slide_from_bottom',
-                }}
-              />
-              <Stack.Screen
-                name="map"
-                options={{ headerShown: false, animation: 'slide_from_bottom' }}
-              />
-            </Stack>
-            {(!splashDone || !fontsLoaded) && (
-              <SplashAnimator onComplete={() => setSplashDone(true)} />
-            )}
-            <StatusBar style="light" />
-          </AddedRacesProvider>
-        </ThemeProvider>
-      </BottomSheetModalProvider>
+      <AuthProvider>
+        <BottomSheetModalProvider>
+          <ThemeProvider value={MyraceDarkTheme}>
+            <AddedRacesProvider>
+              <Stack screenOptions={{ contentStyle: { backgroundColor: colors.bg } }}>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen name="(auth)" options={{ headerShown: false, presentation: 'modal' }} />
+                <Stack.Screen
+                  name="race/[id]"
+                  options={{ headerShown: false, animation: 'slide_from_right' }}
+                />
+                <Stack.Screen
+                  name="add-race"
+                  options={{
+                    headerShown: false,
+                    presentation: 'modal',
+                    animation: 'slide_from_bottom',
+                  }}
+                />
+                <Stack.Screen
+                  name="map"
+                  options={{ headerShown: false, animation: 'slide_from_bottom' }}
+                />
+                <Stack.Screen name="profile" options={{ headerShown: false }} />
+              </Stack>
+              {(!splashDone || !fontsLoaded) && (
+                <SplashAnimator onComplete={() => setSplashDone(true)} />
+              )}
+              <StatusBar style="light" />
+            </AddedRacesProvider>
+          </ThemeProvider>
+        </BottomSheetModalProvider>
+      </AuthProvider>
     </GestureHandlerRootView>
   );
 }

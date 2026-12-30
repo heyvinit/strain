@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 
-const MRZ = 'STRAIN<<MARCEL<HUG<<<<ISSUEDMAR2026<<GETSTRAIN.APP'
+const MRZ = 'MYRACE<<MARCEL<HUG<<<<ISSUEDMAR2026<<MYRACE.FYI'
 
 const PBS = [
   { label: 'Marathon',      time: '3:12:44' },
@@ -80,7 +80,7 @@ export default function MockPassport() {
               Athlete Passport
             </p>
             <p className="text-[10px] tracking-widest uppercase" style={{ color: '#444' }}>
-              STRAIN · GETSTRAIN.APP
+              MYRACE · MYRACE.FYI
             </p>
           </div>
         </div>

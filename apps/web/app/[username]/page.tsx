@@ -19,14 +19,14 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
     .eq('username', username)
     .single<DbUser>()
 
-  if (!user) return { title: 'Athlete Passport — Strain' }
+  if (!user) return { title: 'Athlete Passport — myrace.fyi' }
   return {
     title: `${user.name} — Athlete Passport`,
-    description: `${user.name}'s athlete passport on Strain. Race history, personal bests, and stats.`,
+    description: `${user.name}'s athlete passport on myrace.fyi. Race history, personal bests, and stats.`,
     twitter: {
       card: 'summary_large_image',
       title: `${user.name} — Athlete Passport`,
-      description: `${user.name}'s athlete passport on Strain.`,
+      description: `${user.name}'s athlete passport on myrace.fyi.`,
     },
   }
 }
@@ -111,7 +111,7 @@ export default async function PublicPassportPage({
 
             {/* CTA */}
             <div className="pt-2 text-center">
-              <p className="text-xs mb-3" style={{ color: 'rgba(0,0,0,0.2)' }}>Powered by Strain</p>
+              <p className="text-xs mb-3" style={{ color: 'rgba(0,0,0,0.2)' }}>Powered by myrace.fyi</p>
               <Link
                 href="/login"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold text-white active:scale-[0.98] transition-transform duration-75"

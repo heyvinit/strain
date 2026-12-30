@@ -1,17 +1,34 @@
 {
   "expo": {
-    "name": "Strain",
-    "slug": "strain",
+    "name": "myrace.fyi",
+    "slug": "myrace",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "strain",
+    "scheme": "myrace",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "fyi.myrace.app",
+      "usesAppleSignIn": true,
+      "buildNumber": "1",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "NSCameraUsageDescription": "Used to take a profile photo for your athlete passport.",
+        "NSPhotoLibraryUsageDescription": "Used to pick a profile photo for your athlete passport.",
+        "NSLocationWhenInUseUsageDescription": "Used to show races near you on the home screen and map.",
+        "NSUserTrackingUsageDescription": "myrace.fyi does not track you across other apps or websites."
+      },
+      "associatedDomains": [
+        "applinks:myrace.fyi"
+      ]
     },
     "android": {
+      "package": "fyi.myrace.app",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -19,7 +36,10 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "output": "static",
@@ -27,6 +47,15 @@
     },
     "plugins": [
       "expo-router",
+      "expo-apple-authentication",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Used to pick a profile photo for your athlete passport.",
+          "cameraPermission": "Used to take a profile photo for your athlete passport."
+        }
+      ],
       [
         "expo-splash-screen",
         {
@@ -40,6 +69,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "b1f37905-4155-4ee1-85a3-e04d43f39bf5"
+      },
+      "router": {}
+    },
+    "owner": "heyvinit"
   }
 }

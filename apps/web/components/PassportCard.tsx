@@ -212,8 +212,8 @@ export default function PassportCard({
   // MRZ — single full-width line
   const user42 = username.toUpperCase().replace(/_/g, '<')
   const date7 = issuedDate()                               // "MAR2026"
-  const prefix = `STRAIN<<${user42}`
-  const suffix = `ISSUED${date7}<<GETSTRAIN.APP`
+  const prefix = `MYRACE<<${user42}`
+  const suffix = `ISSUED${date7}<<MYRACE.FYI`
   const padLen = Math.max(0, 50 - prefix.length - suffix.length)
   const mrz = `${prefix}${'<'.repeat(padLen)}${suffix}`
 
@@ -239,13 +239,13 @@ export default function PassportCard({
               Athlete Passport
             </p>
             <p className="text-[10px] tracking-widest uppercase" style={{ color: '#444' }}>
-              STRAIN · GETSTRAIN.APP
+              MYRACE · MYRACE.FYI
             </p>
           </div>
           {qrSvg ? (
             <QrButton qrSvg={qrSvg} />
           ) : (
-            <img src="/strain-logo.svg" alt="Strain" className="h-5 w-auto opacity-20" style={{ filter: 'invert(1)' }} />
+            <img src="/myrace-logo.svg" alt="myrace.fyi" className="h-5 w-auto opacity-20" style={{ filter: 'invert(1)' }} />
           )}
         </div>
 

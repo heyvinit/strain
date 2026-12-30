@@ -37,7 +37,7 @@ export default async function DashboardPage() {
         <div className="lg:w-[360px] lg:shrink-0 lg:sticky lg:top-10">
           <div className="flex items-center justify-between mb-6">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/strain-logo.svg" alt="Strain" style={{ height: 22, width: 'auto' }} />
+            <img src="/myrace-logo.svg" alt="myrace.fyi" style={{ height: 22, width: 'auto' }} />
             <ShareButton username={username} />
           </div>
 
@@ -63,13 +63,13 @@ export default async function DashboardPage() {
           {isNewUser && (
             <div className="rounded-3xl p-5 mb-5" style={{ background: 'white', border: '1px solid #EBEBEA' }}>
               <p className="text-xs font-bold tracking-widest uppercase mb-1" style={{ color: '#bbb' }}>
-                Welcome to Strain
+                Welcome to myrace.fyi
               </p>
               <p className="text-xl font-bold leading-snug mb-3" style={{ color: '#111' }}>
                 Build your athlete passport
               </p>
               <p className="text-sm mb-4" style={{ color: '#888' }}>
-                Add your race results and Strain automatically tracks your PBs, builds your passport, and creates shareable stat cards.
+                Add your race results and myrace.fyi automatically tracks your PBs, builds your passport, and creates shareable stat cards.
               </p>
               <div className="flex flex-col gap-2">
                 {[

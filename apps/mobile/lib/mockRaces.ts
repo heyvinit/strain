@@ -58,7 +58,7 @@ export const banners: Banner[] = [
   },
   {
     id: 'b3',
-    title: 'Strain Club perks',
+    title: 'myrace.fyi Club perks',
     subtitle: 'Early access on premium races',
     cta: 'Join the club',
     image: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=1200&q=70',

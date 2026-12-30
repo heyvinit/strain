@@ -1,8 +1,8 @@
 import Link from 'next/link'
 
 export const metadata = {
-  title: 'Terms of Service — Strain',
-  description: 'Terms and conditions for using Strain.',
+  title: 'Terms of Service — myrace.fyi',
+  description: 'Terms and conditions for using myrace.fyi.',
 }
 
 export default function TermsPage() {
@@ -11,7 +11,7 @@ export default function TermsPage() {
       {/* Header */}
       <div className="px-5 pt-10 pb-6 max-w-2xl mx-auto">
         <Link href="/" className="inline-block mb-8">
-          <img src="/strain-logo.svg" alt="Strain" className="h-6 w-auto" />
+          <img src="/myrace-logo.svg" alt="myrace.fyi" className="h-6 w-auto" />
         </Link>
         <h1 className="text-3xl font-bold mb-1" style={{ color: '#111' }}>Terms of Service</h1>
         <p className="text-sm" style={{ color: '#aaa' }}>Last updated: March 2026</p>
@@ -23,11 +23,11 @@ export default function TermsPage() {
           className="rounded-3xl p-6 flex flex-col gap-8"
           style={{ background: 'white', border: '1px solid #F0F0EE' }}
         >
-          <Section title="What Strain is">
+          <Section title="What myrace.fyi is">
             <p>
-              Strain (myrace.fyi) is an athlete passport app built for runners and multi-sport
+              myrace.fyi is an athlete passport app built for runners and multi-sport
               athletes. It lets you log races, track personal bests, and share your race history
-              publicly. By using Strain, you agree to these terms.
+              publicly. By using myrace.fyi, you agree to these terms.
             </p>
           </Section>
 
@@ -37,7 +37,7 @@ export default function TermsPage() {
                 'You must have a valid Strava account to sign in.',
                 'You are responsible for the accuracy of race data you add manually.',
                 'Your public profile (myrace.fyi/username) is visible to anyone with the link.',
-                'You must not use Strain for any unlawful purpose.',
+                'You must not use myrace.fyi for any unlawful purpose.',
                 'You must not attempt to access other users\' private data.',
               ].map(item => (
                 <li key={item} className="flex items-start gap-2 text-sm" style={{ color: '#444' }}>
@@ -50,7 +50,7 @@ export default function TermsPage() {
 
           <Section title="Your content">
             <p>
-              Race data you add to Strain remains yours. By adding it, you give us permission
+              Race data you add to myrace.fyi remains yours. By adding it, you give us permission
               to display it on your public profile and use it to calculate your statistics.
               You can delete your races or your entire account at any time.
             </p>
@@ -61,14 +61,14 @@ export default function TermsPage() {
               Your athlete passport at myrace.fyi/username is publicly accessible by default.
               Anyone with the link can view your race history, personal bests, and countries.
               There is currently no option to make your profile private — if this is a concern,
-              do not use Strain.
+              do not use myrace.fyi.
             </p>
           </Section>
 
           <Section title="Strava integration">
             <p>
-              Strain connects to Strava to authenticate you and optionally import your race
-              activities. By using Strain, you also agree to{' '}
+              myrace.fyi connects to Strava to authenticate you and optionally import your race
+              activities. By using myrace.fyi, you also agree to{' '}
               <a
                 href="https://www.strava.com/legal/terms"
                 target="_blank"
@@ -84,7 +84,7 @@ export default function TermsPage() {
 
           <Section title="Availability">
             <p>
-              Strain is provided as-is. We aim to keep it running reliably but do not guarantee
+              myrace.fyi is provided as-is. We aim to keep it running reliably but do not guarantee
               uptime or availability. We may update, modify, or discontinue features at any time.
               We are not liable for any loss of data or interruption of service.
             </p>
@@ -93,7 +93,7 @@ export default function TermsPage() {
           <Section title="Changes to these terms">
             <p>
               We may update these terms occasionally. If we make significant changes we will
-              note the updated date at the top of this page. Continued use of Strain after
+              note the updated date at the top of this page. Continued use of myrace.fyi after
               changes means you accept the updated terms.
             </p>
           </Section>
@@ -112,7 +112,7 @@ export default function TermsPage() {
         <div className="flex items-center justify-center gap-4 mt-8">
           <Link href="/privacy" className="text-sm" style={{ color: '#aaa' }}>Privacy Policy</Link>
           <span style={{ color: '#ddd' }}>·</span>
-          <Link href="/" className="text-sm" style={{ color: '#aaa' }}>Back to Strain</Link>
+          <Link href="/" className="text-sm" style={{ color: '#aaa' }}>Back to myrace.fyi</Link>
         </div>
       </div>
     </div>

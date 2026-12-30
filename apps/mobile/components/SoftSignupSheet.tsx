@@ -62,7 +62,7 @@ export const SoftSignupSheet = forwardRef<BottomSheetModal, Props>(
         <BottomSheetView style={styles.content}>
           <Text style={styles.title}>Save your race history</Text>
           <Text style={styles.body}>
-            Strain auto-pulls your results, builds your passport, and keeps your race week
+            myrace.fyi auto-pulls your results, builds your passport, and keeps your race week
             organised. Connect once.
           </Text>
 

@@ -29,7 +29,7 @@ type AddedRacesContextValue = {
   isSourceSaved: (sourceRaceId: string) => boolean;
 };
 
-const STORAGE_KEY = 'strain.addedRaces.v1';
+const STORAGE_KEY = 'myrace.addedRaces.v1';
 
 const AddedRacesContext = createContext<AddedRacesContextValue | null>(null);
 

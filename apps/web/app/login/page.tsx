@@ -18,13 +18,13 @@ export default async function LoginPage() {
         <div className="w-full bg-white rounded-3xl p-6 shadow-sm" style={{ border: '1px solid #F0F0EE' }}>
           {/* Logo */}
           <div className="flex justify-center pb-5 mb-5" style={{ borderBottom: '1px solid #F0F0EE' }}>
-            <img src="/strain-logo.svg" alt="Strain" className="h-6 w-auto" />
+            <img src="/myrace-logo.svg" alt="myrace.fyi" className="h-6 w-auto" />
           </div>
 
           {/* Heading */}
           <div className="text-center mb-6">
             <h1 className="text-xl font-bold mb-2" style={{ color: '#111' }}>
-              Welcome to Strain
+              Welcome to myrace.fyi
             </h1>
             <p className="text-sm leading-relaxed" style={{ color: '#888' }}>
               Sign in to build your athlete passport and track every event.

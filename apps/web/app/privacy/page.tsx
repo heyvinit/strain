@@ -1,8 +1,8 @@
 import Link from 'next/link'
 
 export const metadata = {
-  title: 'Privacy Policy — Strain',
-  description: 'How Strain collects, uses, and protects your data.',
+  title: 'Privacy Policy — myrace.fyi',
+  description: 'How myrace.fyi collects, uses, and protects your data.',
 }
 
 export default function PrivacyPage() {
@@ -11,7 +11,7 @@ export default function PrivacyPage() {
       {/* Header */}
       <div className="px-5 pt-10 pb-6 max-w-2xl mx-auto">
         <Link href="/" className="inline-block mb-8">
-          <img src="/strain-logo.svg" alt="Strain" className="h-6 w-auto" />
+          <img src="/myrace-logo.svg" alt="myrace.fyi" className="h-6 w-auto" />
         </Link>
         <h1 className="text-3xl font-bold mb-1" style={{ color: '#111' }}>Privacy Policy</h1>
         <p className="text-sm" style={{ color: '#aaa' }}>Last updated: March 2026</p>
@@ -23,9 +23,9 @@ export default function PrivacyPage() {
           className="rounded-3xl p-6 flex flex-col gap-8"
           style={{ background: 'white', border: '1px solid #F0F0EE' }}
         >
-          <Section title="What Strain does">
+          <Section title="What myrace.fyi does">
             <p>
-              Strain is an athlete passport app. It lets you log every race you&apos;ve competed
+              myrace.fyi is an athlete passport app. It lets you log every race you&apos;ve competed
               in, track your personal bests, and share your race history through a public profile.
               We connect to Strava so you can import your race activities automatically.
             </p>
@@ -95,7 +95,7 @@ export default function PrivacyPage() {
               modify, delete, or write anything to your Strava account.
             </p>
             <p className="mt-3">
-              You can revoke Strain&apos;s access to your Strava account at any time from
+              You can revoke myrace.fyi&apos;s access to your Strava account at any time from
               your Strava settings at strava.com/settings/apps.
             </p>
           </Section>
@@ -137,7 +137,7 @@ export default function PrivacyPage() {
         <div className="flex items-center justify-center gap-4 mt-8">
           <Link href="/terms" className="text-sm" style={{ color: '#aaa' }}>Terms of Service</Link>
           <span style={{ color: '#ddd' }}>·</span>
-          <Link href="/" className="text-sm" style={{ color: '#aaa' }}>Back to Strain</Link>
+          <Link href="/" className="text-sm" style={{ color: '#aaa' }}>Back to myrace.fyi</Link>
         </div>
       </div>
     </div>

@@ -63,7 +63,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     overallPosition: race.overall_position ?? undefined,
     categoryPosition: race.category_position ?? undefined,
     category: race.category ?? undefined,
-    platform: race.timing_platform ?? 'Strain',
+    platform: race.timing_platform ?? 'myrace.fyi',
   }
 
   return NextResponse.json({ success: true, raceData, race })

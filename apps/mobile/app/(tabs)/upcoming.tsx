@@ -61,7 +61,7 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
       </View>
       <Text style={styles.emptyTitle}>No races yet</Text>
       <Text style={styles.emptyBody}>
-        Add a race and Strain will pull the expo info, weather, bib release, and results.
+        Add a race and myrace.fyi will pull the expo info, weather, bib release, and results.
       </Text>
       <Pressable onPress={onAdd} style={({ pressed }) => [styles.emptyCta, pressed && { opacity: 0.9 }]}>
         <Ionicons name="add" size={18} color={colors.bg} />

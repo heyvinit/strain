@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 
-const STORAGE_KEY = 'strain.softSignup.dismissed.v1';
+const STORAGE_KEY = 'myrace.softSignup.dismissed.v1';
 
 export function useSoftSignupState() {
   const [dismissed, setDismissed] = useState<boolean | null>(null);

@@ -1,6 +1,6 @@
 {
-  "name": "Strain",
-  "short_name": "Strain",
+  "name": "myrace.fyi",
+  "short_name": "myrace.fyi",
   "description": "Your runner passport. Track races, share results.",
   "start_url": "/dashboard",
   "display": "standalone",

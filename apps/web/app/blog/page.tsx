@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Race Tips & Guides — Strain',
+  title: 'Race Tips & Guides — myrace.fyi',
   description: 'Training tips, race guides, and resources for endurance athletes.',
 }
 

@@ -1,0 +1,49 @@
+{
+  "cli": {
+    "version": ">= 12.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "node": "22.13.0",
+      "ios": {
+        "simulator": false,
+        "resourceClass": "m-medium"
+      },
+      "channel": "development"
+    },
+    "preview": {
+      "distribution": "internal",
+      "node": "22.13.0",
+      "ios": {
+        "simulator": false,
+        "resourceClass": "m-medium"
+      },
+      "channel": "preview"
+    },
+    "production": {
+      "autoIncrement": true,
+      "node": "22.13.0",
+      "ios": {
+        "resourceClass": "m-medium"
+      },
+      "channel": "production",
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://aqvkqgsmtmthmsuhbkje.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFxdmtxZ3NtdG10aG1zdWhia2plIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyNjY4OTUsImV4cCI6MjA4Nzg0Mjg5NX0.K-X8qU8gobJk7lXpwdLhfj5zMXvbDYXRV8ETqxU3oZs",
+        "EXPO_PUBLIC_API_BASE_URL": "https://myrace.fyi",
+        "EXPO_PUBLIC_STRAVA_CLIENT_ID": "206629"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "ascAppId": "6787379564",
+        "appleTeamId": "Y827KN5NAR"
+      }
+    }
+  }
+}

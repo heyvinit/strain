@@ -31,14 +31,14 @@ function base(content: string): string {
 <body style="${styles.body}">
 <div style="${styles.wrap}">
   <div style="text-align:center;margin-bottom:24px;">
-    <span style="font-size:13px;font-weight:700;letter-spacing:0.12em;color:#FC4C02;text-transform:uppercase;">STRAIN</span>
+    <span style="font-size:13px;font-weight:700;letter-spacing:0.12em;color:#FC4C02;text-transform:uppercase;">MYRACE.FYI</span>
   </div>
   <div style="${styles.card}">
     ${content}
   </div>
   <p style="${styles.footer}">
-    Strain · <a href="${BASE_URL}" style="color:#bbb;">myrace.fyi</a><br/>
-    You're receiving this because you have a race logged on Strain.
+    myrace.fyi · <a href="${BASE_URL}" style="color:#bbb;">myrace.fyi</a><br/>
+    You're receiving this because you have a race logged on myrace.fyi.
   </p>
 </div>
 </body></html>`
@@ -160,7 +160,7 @@ export async function sendClubJoinRequestEmail({
     <hr style="${styles.divider}"/>
     <p style="${styles.p}">
       Hey ${firstName}, <strong style="color:#111;">${requesterName}</strong> (@${requesterUsername})
-      has requested to join <strong style="color:#111;">${clubName}</strong> on Strain.
+      has requested to join <strong style="color:#111;">${clubName}</strong> on myrace.fyi.
     </p>
     <a href="${approveUrl}" style="${styles.cta}">Review request →</a>
     <p style="font-size:13px;color:#bbb;margin-top:20px;">
@@ -171,7 +171,7 @@ export async function sendClubJoinRequestEmail({
   await resend.emails.send({
     from: FROM,
     to,
-    subject: `${requesterName} wants to join ${clubName} on Strain`,
+    subject: `${requesterName} wants to join ${clubName} on myrace.fyi`,
     html,
   })
 }

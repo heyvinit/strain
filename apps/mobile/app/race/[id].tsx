@@ -16,7 +16,7 @@ const INCLUDED = [
   'Race kit pickup the day before',
   'Aid stations every 5K',
   'Finisher medal and tech tee',
-  'Live tracking link via Strain',
+  'Live tracking link via myrace.fyi',
   'Auto-saved to your passport',
 ];
 

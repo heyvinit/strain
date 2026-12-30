@@ -31,8 +31,8 @@ export default async function LandingPage() {
           boxShadow: '0 40px 100px rgba(0,0,0,0.45), 0 4px 20px rgba(0,0,0,0.25)',
         }}
       >
-        {/* Strain logo */}
-        <img src="/strain-logo.svg" alt="Strain" className="h-5 w-auto opacity-30 self-center" />
+        {/* Brand logo */}
+        <img src="/myrace-logo.svg" alt="myrace.fyi" className="h-5 w-auto opacity-30 self-center" />
 
         {/* Interactive passport preview */}
         <MockPassport />

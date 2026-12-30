@@ -172,7 +172,7 @@ function CardPageInner() {
         skipFonts: false,
       })
       const link = document.createElement('a')
-      link.download = `strain-${raceData.raceName.replace(/[^a-z0-9]/gi, '-').toLowerCase().slice(0, 30)}.png`
+      link.download = `myrace-${raceData.raceName.replace(/[^a-z0-9]/gi, '-').toLowerCase().slice(0, 30)}.png`
       link.href = dataUrl
       document.body.appendChild(link)
       link.click()

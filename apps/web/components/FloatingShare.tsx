@@ -13,7 +13,7 @@ export default function FloatingShare({ username }: { username: string }) {
       try {
         await navigator.share({
           title: 'My Athlete Passport',
-          text: 'Check out my athlete passport on Strain',
+          text: 'Check out my athlete passport on myrace.fyi',
           url,
         })
       } catch {
