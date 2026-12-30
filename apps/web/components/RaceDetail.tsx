@@ -20,6 +20,7 @@ export default function RaceDetail({ race, photos, backHref, backLabel, isPb, ow
 }) {
   const done = race.status === 'completed'
   const days = daysUntil(race.race_date)
+  const calendarDate = !done && days !== null && days >= 0 ? race.race_date : null
   const place = [race.city, race.country].filter(Boolean).join(', ')
   const url = race.result_url ? normalizeUrl(race.result_url) : null
   const facts = [
@@ -48,7 +49,7 @@ export default function RaceDetail({ race, photos, backHref, backLabel, isPb, ow
         <p className="text-body-2-regular text-white/80">{[formatDate(race.race_date, 'long'), place].filter(Boolean).join(' · ')}</p>
       </article>
 
-      {(url || (!done && race.race_date)) && (
+      {(url || calendarDate) && (
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           {url && (
             <ButtonLink href={url} target="_blank" rel="noopener noreferrer" trailingIcon={RiArrowRightUpLine} className="h-12 sm:flex-1">
@@ -56,7 +57,7 @@ export default function RaceDetail({ race, photos, backHref, backLabel, isPb, ow
             </ButtonLink>
           )}
           {url && <CopyButton text={url} label={done ? 'Copy result link' : 'Copy link'} message="Link copied" className="h-12 sm:flex-1" />}
-          {!done && race.race_date && <CalendarButton id={race.id} name={race.race_name} date={race.race_date} place={place} className="h-12 sm:flex-1" />}
+          {calendarDate && <CalendarButton id={race.id} name={race.race_name} date={calendarDate} place={place} className="h-12 sm:flex-1" />}
         </div>
       )}
 
