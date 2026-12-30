@@ -1,21 +1,5 @@
+import { distanceKey, timeToSecs } from './races'
 import { supabaseAdmin } from './supabase'
-
-function distanceCategory(d: string): string {
-  const lower = d.toLowerCase()
-  if (lower.includes('42') || (lower.includes('marathon') && !lower.includes('half'))) return 'fm'
-  if (lower.includes('21') || lower.includes('half')) return 'hm'
-  if (lower.includes('10')) return '10k'
-  if (lower.includes('5')) return '5k'
-  return `other:${lower.trim()}`
-}
-
-function timeToSecs(t: string | null): number {
-  if (!t) return Infinity
-  const parts = t.split(':').map(Number)
-  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2]
-  if (parts.length === 2) return parts[0] * 60 + parts[1]
-  return Infinity
-}
 
 /** Recalculates is_pb for all completed running + Hyrox races for a user. */
 export async function recalcPBs(userId: string): Promise<void> {
@@ -36,7 +20,8 @@ export async function recalcPBs(userId: string): Promise<void> {
 
   for (const r of runningRaces) {
     if (!r.net_time) continue
-    const cat = distanceCategory(r.distance)
+    const key = distanceKey(r.distance)
+    const cat = key === 'other' ? `other:${r.distance.toLowerCase().trim()}` : key
     const secs = timeToSecs(r.net_time)
     if (best[cat] === undefined || secs < best[cat]) {
       best[cat] = secs

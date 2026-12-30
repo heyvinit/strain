@@ -1,47 +1,35 @@
-@import "tailwindcss";
-
-:root {
-  --background: #09090b;
-  --foreground: #fafafa;
-}
+/* Tailwind and the design tokens come from styles/globals.css (BoardUI) and
+ * styles/brand.css. Only app-wide behaviour lives here. */
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-grotesk), var(--font-inter), sans-serif;
-  -webkit-font-smoothing: antialiased;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-/* ── Tap / click feedback ── */
-button, a, [role="button"] {
+/* ── Tap feedback ── data-pressing is set by TapFeedback.tsx via touchstart /
+   touchend, which is reliable on iOS Safari unlike CSS :active */
+button,
+a,
+[role='button'] {
   -webkit-tap-highlight-color: transparent;
-  transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
-/* data-pressing is set by TapFeedback.tsx via touchstart/touchend,
-   which is reliable on iOS Safari unlike CSS :active */
 button[data-pressing],
 a[data-pressing],
-[role="button"][data-pressing] {
-  opacity: 0.65;
-  transform: scale(0.95);
+[role='button'][data-pressing] {
+  opacity: 0.8;
+  transform: scale(0.98);
 }
 
-/* Elements that handle their own press scale (e.g. race cards) */
 .no-shrink[data-pressing] {
-  opacity: 0.85;
+  opacity: 0.9;
   transform: none;
 }
 
-@keyframes fade-in {
-  from { opacity: 0; transform: translateX(-50%) translateY(6px); }
-  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
-}
-
-.animate-fade-in {
-  animation: fade-in 0.18s ease-out both;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

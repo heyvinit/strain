@@ -23,7 +23,7 @@ function Toggle({ checked, onChange, disabled }: { checked: boolean; onChange: (
       style={{
         width: 44, height: 26,
         borderRadius: 999,
-        background: checked ? '#111' : '#E0E0DE',
+        background: checked ? '#111' : '#EBEBEB',
         opacity: disabled ? 0.5 : 1,
         cursor: disabled ? 'not-allowed' : 'pointer',
       }}
@@ -106,7 +106,7 @@ export default function ProfileSettings({ name, username, avatarUrl, email, emai
     <div className="flex flex-col gap-4">
 
       {/* Identity + photo upload */}
-      <div className="rounded-3xl p-5 flex items-center gap-4" style={{ background: 'white', border: '1px solid #F0F0EE' }}>
+      <div className="rounded-3xl p-5 flex items-center gap-4" style={{ background: 'white', border: '1px solid #EBEBEB' }}>
         {/* Tappable avatar */}
         <button
           type="button"
@@ -118,8 +118,8 @@ export default function ProfileSettings({ name, username, avatarUrl, email, emai
             <img src={currentAvatar} alt={name ?? ''} className="w-14 h-14 rounded-2xl object-cover" />
           ) : (
             <div
-              className="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-bold text-lg"
-              style={{ background: '#FC4C02' }}
+              className="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-semibold text-lg"
+              style={{ background: '#111' }}
             >
               {(name ?? username)[0]?.toUpperCase()}
             </div>
@@ -151,15 +151,15 @@ export default function ProfileSettings({ name, username, avatarUrl, email, emai
         />
 
         <div className="flex-1 min-w-0">
-          <p className="font-bold text-lg leading-tight truncate" style={{ color: '#111' }}>{name ?? username}</p>
-          <p className="text-sm" style={{ color: '#aaa' }}>@{username}</p>
+          <p className="font-semibold text-lg leading-tight truncate" style={{ color: '#111' }}>{name ?? username}</p>
+          <p className="text-sm" style={{ color: '#666' }}>@{username}</p>
           {avatarError && <p className="text-xs mt-1" style={{ color: '#EF4444' }}>{avatarError}</p>}
           {!avatarUploading && (
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
               className="text-xs mt-1 font-medium"
-              style={{ color: '#FC4C02' }}
+              style={{ color: '#B33400' }}
             >
               Change photo
             </button>
@@ -168,8 +168,8 @@ export default function ProfileSettings({ name, username, avatarUrl, email, emai
       </div>
 
       {/* Email */}
-      <div className="rounded-3xl p-5" style={{ background: 'white', border: '1px solid #F0F0EE' }}>
-        <p className="text-[10px] font-bold tracking-widest uppercase mb-3" style={{ color: '#aaa' }}>Email</p>
+      <div className="rounded-3xl p-5" style={{ background: 'white', border: '1px solid #EBEBEB' }}>
+        <p className="text-xs font-semibold mb-3" style={{ color: '#666' }}>Email</p>
 
         {editingEmail ? (
           <div className="flex flex-col gap-2">
@@ -180,14 +180,14 @@ export default function ProfileSettings({ name, username, avatarUrl, email, emai
               placeholder="you@example.com"
               autoFocus
               className="w-full rounded-2xl px-4 py-3 text-sm outline-none"
-              style={{ background: '#F8F8F7', border: '1px solid #ECECEA', color: '#111' }}
+              style={{ background: '#F5F5F5', border: '1px solid #EBEBEB', color: '#111' }}
             />
             {emailError && <p className="text-xs px-1" style={{ color: '#EF4444' }}>{emailError}</p>}
             <div className="flex gap-2 mt-1">
               <button
                 onClick={() => { setEditingEmail(false); setEmailValue(email ?? ''); setEmailError('') }}
                 className="flex-1 py-3 rounded-2xl text-sm font-medium"
-                style={{ background: '#F8F8F7', color: '#888' }}
+                style={{ background: '#F5F5F5', color: '#666' }}
               >
                 Cancel
               </button>
@@ -209,17 +209,17 @@ export default function ProfileSettings({ name, username, avatarUrl, email, emai
             <button
               onClick={() => setEditingEmail(true)}
               className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: '#F8F8F7' }}
+              style={{ background: '#F5F5F5' }}
             >
-              <Pencil size={13} color="#888" />
+              <Pencil size={13} color="#666" />
             </button>
           </div>
         )}
       </div>
 
       {/* Notifications */}
-      <div className="rounded-3xl overflow-hidden" style={{ background: 'white', border: '1px solid #F0F0EE' }}>
-        <p className="text-[10px] font-bold tracking-widest uppercase px-5 pt-5 pb-3" style={{ color: '#aaa' }}>
+      <div className="rounded-3xl overflow-hidden" style={{ background: 'white', border: '1px solid #EBEBEB' }}>
+        <p className="text-xs font-semibold px-5 pt-5 pb-3" style={{ color: '#666' }}>
           Notifications
         </p>
 
@@ -228,11 +228,11 @@ export default function ProfileSettings({ name, username, avatarUrl, email, emai
           { key: 'post' as const, label: 'Post-race follow-up', sub: 'Day after your event', value: postRace },
         ].map((item, i) => (
           <div key={item.key}>
-            {i > 0 && <div style={{ height: 1, background: '#F0F0EE', marginLeft: 20 }} />}
+            {i > 0 && <div style={{ height: 1, background: '#EBEBEB', marginLeft: 20 }} />}
             <div className="flex items-center justify-between px-5 py-4">
               <div>
                 <p className="text-sm font-medium" style={{ color: '#111' }}>{item.label}</p>
-                <p className="text-xs mt-0.5" style={{ color: '#aaa' }}>{item.sub}</p>
+                <p className="text-xs mt-0.5" style={{ color: '#666' }}>{item.sub}</p>
               </div>
               <Toggle checked={item.value} onChange={v => togglePref(item.key, v)} disabled={prefSaving || !hasEmail} />
             </div>
@@ -240,7 +240,7 @@ export default function ProfileSettings({ name, username, avatarUrl, email, emai
         ))}
 
         {!hasEmail && (
-          <p className="text-xs px-5 pb-4" style={{ color: '#bbb' }}>
+          <p className="text-xs px-5 pb-4" style={{ color: '#666' }}>
             Add an email above to enable notifications.
           </p>
         )}
@@ -262,7 +262,7 @@ export default function ProfileSettings({ name, username, avatarUrl, email, emai
         <Link
           href="/blog"
           className="text-xs"
-          style={{ color: '#bbb' }}
+          style={{ color: '#666' }}
         >
           Race tips &amp; guides →
         </Link>

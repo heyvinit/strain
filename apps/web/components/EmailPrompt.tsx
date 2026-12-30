@@ -28,7 +28,7 @@ export default function EmailPrompt({ userId }: { userId: string }) {
 
   return (
     <div className="rounded-2xl px-4 py-3.5 mb-4 flex items-center gap-3" style={{ background: '#FFF5F2', border: '1px solid #FFE0D6' }}>
-      <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ background: '#FC4C02' }}>
+      <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ background: '#111' }}>
         <Mail size={14} color="white" />
       </div>
       <form onSubmit={handleSave} className="flex-1 min-w-0">
@@ -46,14 +46,14 @@ export default function EmailPrompt({ userId }: { userId: string }) {
             type="submit"
             disabled={saving}
             className="text-xs font-semibold px-3 py-2 rounded-xl text-white disabled:opacity-50 shrink-0"
-            style={{ background: '#FC4C02' }}
+            style={{ background: '#111' }}
           >
             {saving ? <Loader2 size={12} className="animate-spin" /> : 'Save'}
           </button>
         </div>
-        {error && <p className="text-[10px] mt-1" style={{ color: '#EF4444' }}>{error}</p>}
+        {error && <p className="text-xs mt-1" style={{ color: '#EF4444' }}>{error}</p>}
       </form>
-      <button onClick={() => setDismissed(true)} className="shrink-0" style={{ color: '#FC4C02' }}>
+      <button onClick={() => setDismissed(true)} className="shrink-0" style={{ color: '#B33400' }}>
         <X size={14} />
       </button>
     </div>

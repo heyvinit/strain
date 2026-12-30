@@ -1,0 +1,155 @@
+import type { DbUserRace, SportType } from './supabase'
+
+// One place for reading a race: distance names, times, PBs, dates and artwork.
+
+export type DistanceKey = 'fm' | 'hm' | '10k' | '5k' | 'other'
+
+/** Buckets a free-text running distance ("42.2K", "Half Marathon (21.1km)", "10K"). */
+export function distanceKey(distance: string): DistanceKey {
+  const d = distance.toLowerCase().trim()
+  if (d.includes('ultra')) return 'other'
+  if (d.includes('half')) return 'hm'
+  if (d.includes('marathon')) return 'fm'
+
+  const match = d.match(/^(\d+(?:\.\d+)?)\s*(km?|mi(?:les?)?)?\b/)
+  if (!match) return 'other'
+  const km = Number(match[1]) * (match[2]?.startsWith('mi') ? 1.60934 : 1)
+  const near = (target: number, by: number) => Math.abs(km - target) <= by
+  if (near(42.2, 0.3)) return 'fm'
+  if (near(21.1, 0.2)) return 'hm'
+  if (near(10, 0.1)) return '10k'
+  if (near(5, 0.1)) return '5k'
+  return 'other'
+}
+
+const DISTANCE_LABELS: Record<Exclude<DistanceKey, 'other'>, string> = {
+  fm: 'Marathon', hm: 'Half marathon', '10k': '10K', '5k': '5K',
+}
+
+export const SPORT_LABELS: Record<SportType, string> = {
+  running: 'Running', hyrox: 'Hyrox', triathlon: 'Triathlon', ocr: 'OCR', cycling: 'Cycling', other: 'Other',
+}
+
+export function distanceLabel(race: Pick<DbUserRace, 'sport' | 'distance'>): string {
+  if (!race.sport || race.sport === 'running') {
+    const key = distanceKey(race.distance)
+    return key === 'other' ? race.distance : DISTANCE_LABELS[key]
+  }
+  if (race.sport === 'hyrox') return `Hyrox ${race.distance}`
+  if (race.sport === 'triathlon') return triathlonFormat(race.distance) ?? race.distance
+  return race.distance
+}
+
+function triathlonFormat(distance: string): string | null {
+  const d = distance.toLowerCase()
+  if (d.includes('70.3') || d.includes('half')) return 'Ironman 70.3'
+  if (d.includes('full') || d.includes('140.6')) return 'Full Ironman'
+  if (d.includes('olympic')) return 'Olympic tri'
+  if (d.includes('sprint')) return 'Sprint tri'
+  return null
+}
+
+// ─── Time ─────────────────────────────────────────────────────────────────────
+
+export function timeToSecs(time: string | null): number {
+  if (!time) return Infinity
+  const parts = time.split(':').map(Number)
+  if (parts.some(Number.isNaN)) return Infinity
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2]
+  if (parts.length === 2) return parts[0] * 60 + parts[1]
+  return Infinity
+}
+
+/** "03:45:10" → "3:45:10", "00:42:10" → "42:10". */
+export function formatTime(time: string | null): string {
+  if (!time) return ''
+  return time.replace(/^0+:(?=\d{2}:\d{2}$)/, '').replace(/^0(\d):/, '$1:')
+}
+
+// ─── Personal bests ───────────────────────────────────────────────────────────
+
+export interface PersonalBest {
+  key: string
+  label: string
+  race: DbUserRace
+}
+
+const PB_ORDER = ['fm', 'hm', '10k', '5k', 'hyrox', 'tri:Full Ironman', 'tri:Ironman 70.3', 'tri:Olympic tri', 'tri:Sprint tri']
+
+function pbKey(race: DbUserRace): { key: string; label: string } | null {
+  if (!race.sport || race.sport === 'running') {
+    const key = distanceKey(race.distance)
+    return key === 'other' ? null : { key, label: DISTANCE_LABELS[key] }
+  }
+  if (race.sport === 'hyrox') return { key: 'hyrox', label: 'Hyrox' }
+  if (race.sport === 'triathlon') {
+    const format = triathlonFormat(race.distance)
+    return format ? { key: `tri:${format}`, label: format } : null
+  }
+  return null
+}
+
+export function personalBests(races: DbUserRace[]): PersonalBest[] {
+  const best = new Map<string, PersonalBest>()
+  for (const race of races) {
+    if (race.status !== 'completed' || timeToSecs(race.net_time) === Infinity) continue
+    const slot = pbKey(race)
+    if (!slot) continue
+    const current = best.get(slot.key)
+    if (!current || timeToSecs(race.net_time) < timeToSecs(current.race.net_time)) {
+      best.set(slot.key, { ...slot, race })
+    }
+  }
+  return [...best.values()].sort((a, b) => PB_ORDER.indexOf(a.key) - PB_ORDER.indexOf(b.key))
+}
+
+// ─── Dates ────────────────────────────────────────────────────────────────────
+
+export function formatDate(date: string | null, style: 'short' | 'long' = 'short'): string {
+  if (!date) return ''
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', {
+    timeZone: 'UTC',
+    ...(style === 'long'
+      ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }
+      : { day: 'numeric', month: 'short' }),
+  })
+}
+
+/** Whole days from today to the race; negative once it has passed. */
+export function daysUntil(date: string | null, now = new Date()): number | null {
+  if (!date) return null
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.round((Date.parse(`${date}T00:00:00Z`) - today) / 86_400_000)
+}
+
+export interface SortedRaces {
+  /** Soonest first. A race with no date yet goes last. */
+  upcoming: DbUserRace[]
+  /** Still marked upcoming but the date has gone: waiting for a result. */
+  awaitingResult: DbUserRace[]
+  /** Newest first. */
+  completed: DbUserRace[]
+}
+
+export function sortRaces(races: DbUserRace[], now = new Date()): SortedRaces {
+  const passed = (r: DbUserRace) => (daysUntil(r.race_date, now) ?? 0) < 0
+  const open = races.filter(r => r.status === 'upcoming')
+  return {
+    upcoming: open.filter(r => !passed(r)).sort((a, b) => (a.race_date ?? '9999').localeCompare(b.race_date ?? '9999')),
+    awaitingResult: open.filter(passed),
+    completed: races.filter(r => r.status === 'completed').sort((a, b) => (b.race_date ?? '').localeCompare(a.race_date ?? '')),
+  }
+}
+
+// ─── Artwork ──────────────────────────────────────────────────────────────────
+
+const FALLBACK_COUNTS: Partial<Record<SportType, number>> = { running: 10, hyrox: 6, cycling: 6, triathlon: 6 }
+
+/** The athlete's own photo, or a stable stock photo for the sport. */
+export function raceImage(race: DbUserRace): string {
+  if (race.photo_url) return race.photo_url
+  const sport = FALLBACK_COUNTS[race.sport] ? race.sport : 'running'
+  let hash = 0
+  for (const ch of race.id) hash = (Math.imul(31, hash) + ch.charCodeAt(0)) | 0
+  return `/race-fallbacks/${sport}/${(Math.abs(hash) % FALLBACK_COUNTS[sport]!) + 1}.jpg`
+}

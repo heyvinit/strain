@@ -28,6 +28,9 @@ export interface DbUser {
   email_post_race: boolean
   passport_theme: string | null
   club_name: string | null
+  /** Added by 20261230000000_profile_page.sql; absent until that migration runs. */
+  bio?: string | null
+  links?: unknown
   created_at: string
 }
 

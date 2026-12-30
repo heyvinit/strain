@@ -176,7 +176,7 @@ export default function RacePhotoGallery({
                   position: 'absolute',
                   bottom: 5,
                   right: 5,
-                  background: '#FC4C02',
+                  background: '#111',
                   borderRadius: 20,
                   padding: '2px 6px',
                 }}
@@ -206,13 +206,13 @@ export default function RacePhotoGallery({
             }}
           >
             {uploading ? (
-              <span style={{ color: '#aaa', fontSize: 10, padding: '0 6px', textAlign: 'center' }}>
+              <span style={{ color: '#666', fontSize: 10, padding: '0 6px', textAlign: 'center' }}>
                 {uploadLabel}
               </span>
             ) : (
               <>
-                <Camera size={16} color="#ccc" />
-                <span style={{ color: '#ccc', fontSize: 10 }}>
+                <Camera size={16} color="#666" />
+                <span style={{ color: '#666', fontSize: 10 }}>
                   {photos.length === 0 ? 'Add photos' : 'Add more'}
                 </span>
               </>
@@ -359,7 +359,7 @@ export default function RacePhotoGallery({
                   borderRadius: 16, background: 'rgba(255,255,255,0.08)', border: 'none', cursor: 'pointer',
                 }}
               >
-                <Trash2 size={16} color="#888" />
+                <Trash2 size={16} color="#666" />
               </button>
             </div>
           )}

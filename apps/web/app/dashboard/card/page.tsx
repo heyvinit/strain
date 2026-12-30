@@ -59,27 +59,27 @@ function RacePicker() {
   }, [])
 
   return (
-    <div className="px-5 pt-14 pb-6">
+    <div className="mx-auto max-w-[640px] px-5 pt-6 pb-6">
       <div className="flex items-center gap-3 mb-6">
         <button
           onClick={() => router.back()}
           className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
-          style={{ background: 'white', border: '1px solid #F0F0EE' }}
+          style={{ background: 'white', border: '1px solid #EBEBEB' }}
         >
           <ArrowLeft size={16} color="#111" />
         </button>
-        <h1 className="text-lg font-bold" style={{ color: '#111' }}>Choose a race</h1>
+        <h1 className="text-lg font-semibold" style={{ color: '#111' }}>Choose a race</h1>
       </div>
 
       {loading ? (
         <div className="flex items-center justify-center py-24">
-          <Loader2 size={28} className="animate-spin" style={{ color: '#FC4C02' }} />
+          <Loader2 size={28} className="animate-spin" style={{ color: '#B33400' }} />
         </div>
       ) : races.length === 0 ? (
         <div className="flex flex-col gap-3">
-          <div className="rounded-2xl p-5" style={{ background: 'white', border: '1px solid #F0F0EE' }}>
+          <div className="rounded-2xl p-5" style={{ background: 'white', border: '1px solid #EBEBEB' }}>
             <p className="text-sm font-semibold mb-1" style={{ color: '#111' }}>No completed races yet</p>
-            <p className="text-xs mb-4" style={{ color: '#aaa' }}>
+            <p className="text-xs mb-4" style={{ color: '#666' }}>
               Add a race result to get started — paste a result link or enter your data manually.
             </p>
             <a
@@ -91,12 +91,12 @@ function RacePicker() {
             </a>
           </div>
 
-          <div className="rounded-2xl px-4 py-3 flex items-center justify-center gap-2" style={{ background: '#F8F8F7', border: '1px dashed #E0E0DE' }}>
-            <span className="text-xs" style={{ color: '#bbb' }}>Already added one?</span>
+          <div className="rounded-2xl px-4 py-3 flex items-center justify-center gap-2" style={{ background: '#F5F5F5', border: '1px dashed #EBEBEB' }}>
+            <span className="text-xs" style={{ color: '#666' }}>Already added one?</span>
             <button
               onClick={() => { setLoading(true); fetch('/api/races').then(r => r.json()).then(json => { if (json.success) setRaces(json.races) }).finally(() => setLoading(false)) }}
               className="text-xs font-semibold"
-              style={{ color: '#FC4C02' }}
+              style={{ color: '#B33400' }}
             >
               Refresh
             </button>
@@ -111,19 +111,19 @@ function RacePicker() {
                 key={race.id}
                 onClick={() => router.push(`/dashboard/card?raceId=${race.id}`)}
                 className="w-full flex items-center gap-4 bg-white rounded-2xl px-4 py-3.5 active:scale-[0.98] transition-transform duration-75 text-left"
-                style={{ border: '1px solid #F0F0EE' }}
+                style={{ border: '1px solid #EBEBEB' }}
               >
                 <div className="flex flex-col items-center w-9 shrink-0">
-                  <span className="text-[10px] font-semibold" style={{ color: '#aaa' }}>{month}</span>
-                  <span className="text-xl font-bold leading-tight" style={{ color: '#111' }}>{day}</span>
+                  <span className="text-xs font-semibold" style={{ color: '#666' }}>{month}</span>
+                  <span className="text-xl font-semibold leading-tight" style={{ color: '#111' }}>{day}</span>
                 </div>
-                <div className="w-px self-stretch" style={{ background: '#F0F0EE' }} />
+                <div className="w-px self-stretch" style={{ background: '#EBEBEB' }} />
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-sm truncate" style={{ color: '#111' }}>{race.race_name}</p>
-                  <p className="text-xs mt-0.5" style={{ color: '#888' }}>{race.distance}</p>
+                  <p className="text-xs mt-0.5" style={{ color: '#666' }}>{race.distance}</p>
                 </div>
-                <span className="text-sm font-bold shrink-0" style={{ color: '#111' }}>{formatTime(race.net_time)}</span>
-                <ChevronRight size={14} color="#ccc" />
+                <span className="text-sm font-semibold shrink-0" style={{ color: '#111' }}>{formatTime(race.net_time)}</span>
+                <ChevronRight size={14} color="#666" />
               </button>
             )
           })}
@@ -194,29 +194,29 @@ function CardPageInner() {
   }
 
   return (
-    <div className="px-5 pt-14 pb-6">
+    <div className="mx-auto max-w-[640px] px-5 pt-6 pb-6">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <button
           onClick={() => router.back()}
           className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
-          style={{ background: 'white', border: '1px solid #F0F0EE' }}
+          style={{ background: 'white', border: '1px solid #EBEBEB' }}
         >
           <ArrowLeft size={16} color="#111" />
         </button>
-        <h1 className="text-lg font-bold truncate" style={{ color: '#111' }}>
+        <h1 className="text-lg font-semibold truncate" style={{ color: '#111' }}>
           {raceData ? raceData.raceName : 'Stat Card'}
         </h1>
       </div>
 
       {loading && (
         <div className="flex items-center justify-center py-24">
-          <Loader2 size={28} className="animate-spin" style={{ color: '#FC4C02' }} />
+          <Loader2 size={28} className="animate-spin" style={{ color: '#B33400' }} />
         </div>
       )}
 
       {error && (
-        <div className="rounded-2xl p-4 text-sm" style={{ background: 'white', color: '#888', border: '1px solid #F0F0EE' }}>
+        <div className="rounded-2xl p-4 text-sm" style={{ background: 'white', color: '#666', border: '1px solid #EBEBEB' }}>
           {error}
         </div>
       )}
@@ -236,10 +236,10 @@ function CardPageInner() {
 
           {/* Background toggle */}
           <div className="flex items-center justify-between px-1">
-            <p className="text-xs font-medium" style={{ color: '#888' }}>{bgLabel}</p>
+            <p className="text-xs font-medium" style={{ color: '#666' }}>{bgLabel}</p>
             <div
               className="flex gap-1 p-1 rounded-xl"
-              style={{ background: 'white', border: '1px solid #F0F0EE' }}
+              style={{ background: 'white', border: '1px solid #EBEBEB' }}
             >
               {(['transparent', 'blur', 'glass'] as const).map(bg => (
                 <button
@@ -249,10 +249,10 @@ function CardPageInner() {
                     cardBg: bg,
                     textColor: bg === 'blur' ? '#111111' : s.textColor === '#111111' ? '#ffffff' : s.textColor,
                   }))}
-                  className="px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
                   style={{
                     background: cardStyle.cardBg === bg ? '#111' : 'transparent',
-                    color: cardStyle.cardBg === bg ? 'white' : '#888',
+                    color: cardStyle.cardBg === bg ? 'white' : '#666',
                   }}
                 >
                   {bg === 'transparent' ? '⊞' : bg.charAt(0).toUpperCase() + bg.slice(1)}
@@ -262,7 +262,7 @@ function CardPageInner() {
           </div>
 
           {/* Controls */}
-          <div className="rounded-3xl overflow-hidden" style={{ background: 'white', border: '1px solid #F0F0EE' }}>
+          <div className="rounded-3xl overflow-hidden" style={{ background: 'white', border: '1px solid #EBEBEB' }}>
             <div className="p-5">
               <Controls style={cardStyle} onChange={setCardStyle} />
             </div>
@@ -273,7 +273,7 @@ function CardPageInner() {
             onClick={handleDownload}
             disabled={downloading}
             className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-sm font-semibold text-white disabled:opacity-50"
-            style={{ background: '#FC4C02' }}
+            style={{ background: '#111' }}
           >
             {downloading
               ? <><Loader2 size={16} className="animate-spin" /> Exporting...</>
@@ -290,7 +290,7 @@ export default function DashboardCardPage() {
   return (
     <Suspense fallback={
       <div className="flex items-center justify-center pt-32">
-        <Loader2 size={28} className="animate-spin" style={{ color: '#FC4C02' }} />
+        <Loader2 size={28} className="animate-spin" style={{ color: '#B33400' }} />
       </div>
     }>
       <CardPageInner />

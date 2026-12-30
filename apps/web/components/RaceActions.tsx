@@ -60,9 +60,9 @@ function Field({ label, value, onChange, placeholder = '', type = 'text', option
 }) {
   return (
     <div>
-      <label className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: '#aaa' }}>
+      <label className="flex items-center gap-1 text-xs font-semibold mb-1.5" style={{ color: '#666' }}>
         {label}
-        {optional && <span className="normal-case font-normal tracking-normal" style={{ color: '#ccc' }}>optional</span>}
+        {optional && <span className="normal-case font-normal tracking-normal" style={{ color: '#666' }}>optional</span>}
       </label>
       <input
         type={type}
@@ -70,7 +70,7 @@ function Field({ label, value, onChange, placeholder = '', type = 'text', option
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
         className="w-full rounded-2xl px-4 py-3 text-sm outline-none"
-        style={{ background: '#F8F8F7', color: '#111', border: '1px solid #ECECEA' }}
+        style={{ background: '#F5F5F5', color: '#111', border: '1px solid #EBEBEB' }}
       />
     </div>
   )
@@ -171,7 +171,7 @@ export default function RaceActions({ raceId, status, race }: RaceActionsProps) 
     return (
       <div className="rounded-3xl p-4 flex flex-col gap-3" style={{ background: 'white', border: '1px solid #FFE0D6' }}>
         <p className="text-sm font-semibold" style={{ color: '#111' }}>Remove this race?</p>
-        <p className="text-xs" style={{ color: '#888' }}>This can&apos;t be undone.</p>
+        <p className="text-xs" style={{ color: '#666' }}>This can&apos;t be undone.</p>
         <div className="flex gap-2">
           <button
             onClick={handleDelete}
@@ -185,7 +185,7 @@ export default function RaceActions({ raceId, status, race }: RaceActionsProps) 
           <button
             onClick={() => setConfirming(false)}
             className="px-5 py-3 rounded-2xl text-sm font-medium"
-            style={{ color: '#888', background: '#F8F8F7' }}
+            style={{ color: '#666', background: '#F5F5F5' }}
           >
             Cancel
           </button>
@@ -200,12 +200,12 @@ export default function RaceActions({ raceId, status, race }: RaceActionsProps) 
     const distanceOptions = SPORT_DISTANCES[editSport]
     return (
       <form onSubmit={handleSave}>
-        <div className="rounded-3xl p-5 mb-3 flex flex-col gap-4" style={{ background: 'white', border: '1px solid #F0F0EE' }}>
-          <p className="text-xs font-semibold tracking-wider uppercase" style={{ color: '#888' }}>Edit race</p>
+        <div className="rounded-3xl p-5 mb-3 flex flex-col gap-4" style={{ background: 'white', border: '1px solid #EBEBEB' }}>
+          <p className="text-xs font-semibold" style={{ color: '#666' }}>Edit race</p>
 
           {/* Sport picker */}
           <div>
-            <label className="text-[10px] font-semibold uppercase tracking-wider block mb-1.5" style={{ color: '#aaa' }}>Sport / Event type</label>
+            <label className="text-xs font-semibold block mb-1.5" style={{ color: '#666' }}>Sport / Event type</label>
             <div className="grid grid-cols-3 gap-2">
               {SPORTS.map(s => (
                 <button
@@ -214,9 +214,9 @@ export default function RaceActions({ raceId, status, race }: RaceActionsProps) 
                   onClick={() => { setEditSport(s.key); setForm(f => ({ ...f, distance: SPORT_DISTANCES[s.key][0].value, distanceCustom: '' })) }}
                   className="flex flex-col items-center gap-1 py-3 rounded-2xl text-xs font-semibold transition-all active:scale-[0.97]"
                   style={{
-                    background: editSport === s.key ? '#111' : '#F8F8F7',
+                    background: editSport === s.key ? '#111' : '#F5F5F5',
                     color: editSport === s.key ? 'white' : '#666',
-                    border: `1px solid ${editSport === s.key ? '#111' : '#ECECEA'}`,
+                    border: `1px solid ${editSport === s.key ? '#111' : '#EBEBEB'}`,
                   }}
                 >
                   <span className="text-base leading-none">{s.icon}</span>
@@ -231,7 +231,7 @@ export default function RaceActions({ raceId, status, race }: RaceActionsProps) 
 
           {/* Distance picker */}
           <div>
-            <label className="text-[10px] font-semibold uppercase tracking-wider block mb-1.5" style={{ color: '#aaa' }}>
+            <label className="text-xs font-semibold block mb-1.5" style={{ color: '#666' }}>
               {editSport === 'hyrox' ? 'Format' : editSport === 'triathlon' ? 'Distance / Format' : 'Distance'}
             </label>
             <div className="flex flex-wrap gap-2 mb-2">
@@ -242,9 +242,9 @@ export default function RaceActions({ raceId, status, race }: RaceActionsProps) 
                   onClick={() => setForm(f => ({ ...f, distance: d.value }))}
                   className="px-3.5 py-2 rounded-xl text-xs font-semibold transition-all active:scale-[0.97]"
                   style={{
-                    background: form.distance === d.value ? '#111' : '#F8F8F7',
+                    background: form.distance === d.value ? '#111' : '#F5F5F5',
                     color: form.distance === d.value ? 'white' : '#666',
-                    border: `1px solid ${form.distance === d.value ? '#111' : '#ECECEA'}`,
+                    border: `1px solid ${form.distance === d.value ? '#111' : '#EBEBEB'}`,
                   }}
                 >
                   {d.label}
@@ -257,7 +257,7 @@ export default function RaceActions({ raceId, status, race }: RaceActionsProps) 
                 onChange={e => setForm(f => ({ ...f, distanceCustom: e.target.value }))}
                 placeholder="e.g. 8K, 15K, 50K"
                 className="w-full rounded-2xl px-4 py-3 text-sm outline-none"
-                style={{ background: '#F8F8F7', color: '#111', border: '1px solid #ECECEA' }}
+                style={{ background: '#F5F5F5', color: '#111', border: '1px solid #EBEBEB' }}
               />
             )}
           </div>
@@ -289,15 +289,15 @@ export default function RaceActions({ raceId, status, race }: RaceActionsProps) 
             type="button"
             onClick={() => setEditing(false)}
             className="w-12 flex items-center justify-center rounded-2xl active:scale-[0.97] transition-transform"
-            style={{ background: 'white', border: '1px solid #F0F0EE' }}
+            style={{ background: 'white', border: '1px solid #EBEBEB' }}
           >
-            <ArrowLeft size={15} color="#888" />
+            <ArrowLeft size={15} color="#666" />
           </button>
           <button
             type="submit"
             disabled={saving}
             className="flex-1 flex items-center justify-center gap-2 py-4 rounded-2xl text-white text-sm font-semibold disabled:opacity-50 active:scale-[0.98] transition-transform"
-            style={{ background: '#FC4C02' }}
+            style={{ background: '#111' }}
           >
             {saving ? <Loader2 size={16} className="animate-spin" /> : null}
             Save changes
@@ -314,7 +314,7 @@ export default function RaceActions({ raceId, status, race }: RaceActionsProps) 
       <button
         onClick={() => setEditing(true)}
         className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl text-sm font-medium active:scale-[0.98] transition-transform"
-        style={{ color: '#555', background: 'white', border: '1px solid #F0F0EE' }}
+        style={{ color: '#555', background: 'white', border: '1px solid #EBEBEB' }}
       >
         <Pencil size={13} />
         Edit race

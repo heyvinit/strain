@@ -6,12 +6,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const session = await auth()
   if (!session?.user) redirect('/login')
 
-  const username = session.user.username ?? ''
-
   return (
-    <div className="min-h-screen pb-28" style={{ background: '#F8F8F7' }}>
+    <div className="min-h-screen bg-background-full pb-32">
       {children}
-      <BottomNav username={username} />
+      <BottomNav />
     </div>
   )
 }

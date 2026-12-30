@@ -1,18 +1,14 @@
 export default function DashboardLoading() {
+  const block = 'animate-pulse rounded-3xl bg-background-secondary-default'
   return (
-    <div className="px-5 pt-14 pb-10 animate-pulse">
-      <div className="flex items-center justify-between mb-6">
-        <div className="h-5 w-20 rounded-lg bg-gray-200" />
-        <div className="h-8 w-16 rounded-full bg-gray-200" />
+    <div role="status" aria-label="Loading" className="mx-auto grid max-w-[1080px] gap-8 px-5 pt-6 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-16 lg:pt-10">
+      <div className="flex flex-col gap-6">
+        <div className={`${block} h-8 w-32`} />
+        <div className={`${block} h-32`} />
       </div>
-      {/* Passport card skeleton */}
-      <div className="rounded-3xl bg-gray-100 mb-6" style={{ height: 340 }} />
-      {/* Race grid skeleton */}
-      <div className="h-4 w-20 rounded bg-gray-200 mb-3" />
-      <div className="grid grid-cols-2 gap-2.5">
-        {[...Array(4)].map((_, i) => (
-          <div key={i} className="rounded-2xl bg-gray-100" style={{ aspectRatio: '3/4' }} />
-        ))}
+      <div className="flex flex-col gap-8">
+        <div className={`${block} h-80`} />
+        <div className={`${block} h-60`} />
       </div>
     </div>
   )

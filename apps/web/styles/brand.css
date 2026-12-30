@@ -1,0 +1,28 @@
+/* myrace brand layer on top of the BoardUI tokens.
+ * Actions are ink; the orange accent is reserved for "next race" and PBs. */
+:root {
+  --color-accent-50: #fff4ee;
+  --color-accent-100: #ffe6d9;
+  --color-accent-200: #ffcbb3;
+  --color-accent-300: #ffa680;
+  --color-accent-400: #ff7a42;
+  --color-accent-500: #fc4c02;
+  --color-accent-600: #d93f00;
+  --color-accent-700: #b33400;
+  --color-accent-800: #8c2a03;
+  --color-accent-900: #6b2206;
+  --color-accent-950: #3b1002;
+}
+
+.numeral {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+  line-height: 1;
+}
+
+:root {
+  --gradient-button-primary-default: linear-gradient(180deg, #2b2b2b 0%, #0f0f0f 100%);
+  --gradient-button-primary-hover: linear-gradient(180deg, #3d3d3d 0%, #1f1f1f 100%);
+  --gradient-button-primary-active: linear-gradient(180deg, #0f0f0f 0%, #000 100%);
+}

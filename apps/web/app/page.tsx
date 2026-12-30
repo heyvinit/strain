@@ -1,94 +1,108 @@
-'use server'
-
-import { redirect } from 'next/navigation'
+/* eslint-disable @next/next/no-img-element */
+import Image from 'next/image'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { RiArrowRightLine } from '@remixicon/react'
 import { auth, signIn } from '@/auth'
-import MockPassport from '@/components/MockPassport'
+import AthletePage from '@/components/AthletePage'
+import { Button, ButtonLink } from '@/components/base/buttons/button'
+import NextRace from '@/components/NextRace'
+import RaceList from '@/components/RaceList'
+import { LinkButtons } from '@/components/ProfileLinks'
+import { DEMO_USER, demoRaces } from '@/lib/demo'
+import { parseLinks, socialKind } from '@/lib/links'
+import { qrToSvg } from '@/lib/qr'
+import { toRaceRows } from '@/lib/race-rows'
+import { sortRaces } from '@/lib/races'
+
+async function start() {
+  'use server'
+  await signIn('google', { redirectTo: '/dashboard' })
+}
 
 export default async function LandingPage() {
   const session = await auth()
   if (session) redirect('/dashboard')
 
+  const races = demoRaces()
+  const qrSvg = await qrToSvg('https://myrace.fyi/demo', '#0a0a0a')
+
   return (
-    <main
-      className="min-h-screen flex flex-col items-center justify-center px-5 py-12 relative overflow-hidden"
-      style={{
-        background: 'linear-gradient(160deg, #111 0%, #1c1008 50%, #0e0e0e 100%)',
-        backgroundImage: "url('/bg.jpg')",
-        backgroundSize: 'cover',
-        backgroundPosition: 'center 40%',
-      }}
-    >
-      {/* Lighter overlay so the image breathes */}
-      <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.32)' }} />
+    <div className="min-h-screen overflow-x-clip bg-background-full text-text-primary">
+      <header className="mx-auto flex max-w-[1160px] items-center justify-between px-5 py-4">
+        <img src="/myrace-logo.svg" alt="myrace" className="h-6 w-auto" />
+        <ButtonLink href="/login" variant="secondary" className="h-10 px-3">Sign in</ButtonLink>
+      </header>
 
-      {/* Card */}
-      <div
-        className="relative z-10 w-full max-w-[360px] rounded-[28px] px-6 pt-7 pb-7 flex flex-col gap-6"
-        style={{
-          background: 'rgba(253,251,244,0.95)',
-          backdropFilter: 'blur(24px)',
-          boxShadow: '0 40px 100px rgba(0,0,0,0.45), 0 4px 20px rgba(0,0,0,0.25)',
-        }}
-      >
-        {/* Brand logo */}
-        <img src="/myrace-logo.svg" alt="myrace.fyi" className="h-5 w-auto opacity-30 self-center" />
+      <main>
+        <section className="mx-auto grid max-w-[1160px] items-center gap-12 px-5 pt-10 pb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-16 lg:pt-14">
+          <div>
+            <h1 className="max-w-[12ch] text-[clamp(2.75rem,7vw,5.25rem)] leading-[0.98] font-semibold tracking-[-0.045em] text-balance">
+              One link for every race you run
+            </h1>
+            <p className="mt-6 max-w-[42ch] text-[18px] leading-7 text-pretty text-text-secondary">
+              Your next start line, your PBs and your official results on one page. Put it in your bio and stop typing times into it.
+            </p>
+            <div className="mt-8 flex flex-col gap-2 sm:flex-row">
+              <form action={start}><Button type="submit" className="h-12 w-full px-5 text-body-2-medium">Create your page</Button></form>
+              <ButtonLink href="/demo" variant="secondary" trailingIcon={RiArrowRightLine} className="h-12 px-5 text-body-2-medium">See an example</ButtonLink>
+            </div>
+          </div>
 
-        {/* Interactive passport preview */}
-        <MockPassport />
+          {/* The real public page, shown at phone size. */}
+          <div className="relative mx-auto w-full max-w-[460px]">
+            <Image src="/race-fallbacks/running/1.jpg" alt="" width={920} height={1150} priority className="h-[600px] w-full rounded-[32px] object-cover" />
+            <div inert aria-hidden className="absolute inset-x-0 bottom-0 mx-auto h-[540px] w-[300px] overflow-hidden rounded-t-[36px] border-x-[7px] border-t-[7px] border-neutral-950 bg-background-full">
+              <div className="w-[390px] origin-top-left scale-[0.733]">
+                <AthletePage user={DEMO_USER} races={races} qrSvg={qrSvg} basePath="/demo" phone />
+              </div>
+            </div>
+          </div>
+        </section>
 
-        {/* One-liner description */}
-        <p className="text-sm leading-relaxed text-center" style={{ color: '#666', fontFamily: 'var(--font-grotesk)' }}>
-          Every race you&apos;ve ever run, in one passport. Track your times,
-          personal bests, and countries. Then share it with the world.
-        </p>
+        <Feature title="People know when to cheer" text="Your page counts down to your next race, with your bib and the event page. Anyone can add it to their calendar.">
+          <NextRace race={sortRaces(races).upcoming[0]} racesPath="/demo/races" />
+        </Feature>
 
-        {/* Single CTA */}
-        <form
-          action={async () => {
-            'use server'
-            await signIn('google', { redirectTo: '/dashboard' })
-          }}
-        >
-          <button
-            type="submit"
-            className="w-full flex items-center justify-center rounded-2xl py-4 font-semibold text-white text-sm transition-opacity active:opacity-80"
-            style={{ background: '#111', fontFamily: 'var(--font-grotesk)' }}
-          >
-            Create your Athlete Passport
-          </button>
-        </form>
-      </div>
+        <Feature flip title="Your proof of time, ready to paste" text="Big races ask for an official result when you register. Paste a result link once, then copy it whenever a form wants it.">
+          <RaceList rows={toRaceRows(races, '/demo/races').slice(0, 3)} owner />
+        </Feature>
 
-      {/* Already have account */}
-      <p className="relative z-10 mt-5 text-xs" style={{ color: 'rgba(255,255,255,0.35)' }}>
-        Already have an account?{' '}
-        <Link href="/login" className="underline underline-offset-2" style={{ color: 'rgba(255,255,255,0.6)' }}>
-          Sign in
-        </Link>
-      </p>
+        <Feature title="Everything else you link to" text="Coaching, training plans, fundraisers, your club. It all sits beside the results that back it up.">
+          <LinkButtons links={parseLinks(DEMO_USER.links).filter(l => !socialKind(l.url))} />
+        </Feature>
 
-      {/* Legal links */}
-      <div className="relative z-10 mt-3 flex items-center gap-3" style={{ color: 'rgba(255,255,255,0.3)', fontSize: 11 }}>
-        <Link href="/privacy" className="underline underline-offset-2" style={{ color: 'rgba(255,255,255,0.3)' }}>Privacy Policy</Link>
-        <span>·</span>
-        <Link href="/terms" className="underline underline-offset-2" style={{ color: 'rgba(255,255,255,0.3)' }}>Terms of Service</Link>
-      </div>
+        <section className="mx-auto max-w-[1160px] px-5 py-20">
+          <div className="flex flex-col items-start justify-between gap-8 rounded-[32px] bg-neutral-950 p-8 text-white sm:p-12 lg:flex-row lg:items-end">
+            <h2 className="max-w-[16ch] text-[clamp(2rem,5vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.04em] text-balance">Your last race is a good place to start</h2>
+            <form action={start}><Button type="submit" variant="secondary" className="h-12 px-5 text-body-2-medium">Create your page</Button></form>
+          </div>
+        </section>
+      </main>
 
-      {/* Built by line */}
-      <div className="relative z-10 mt-4 flex items-center justify-center gap-1.5" style={{ fontFamily: 'var(--font-grotesk)', letterSpacing: '0.02em' }}>
-        <span style={{ color: 'rgba(255,255,255,0.45)', fontSize: 11 }}>Built with love for athletes by athletes 🏃 ·</span>
-        <a
-          href="https://www.instagram.com/hey.vinit?igsh=aG96NDJpamowcnEw&utm_source=qr"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-1 transition-opacity hover:opacity-80"
-          style={{ color: 'rgba(255,255,255,0.55)', fontSize: 11, textDecoration: 'none' }}
-        >
-          <img src="/vinit.jpg" alt="Vinit" style={{ width: 16, height: 16, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', opacity: 0.75 }} />
-          <span>hey.vinit</span>
+      <footer className="mx-auto flex max-w-[1160px] flex-col gap-4 border-t border-separator-border px-5 py-8 text-body-regular text-text-secondary sm:flex-row sm:items-center sm:justify-between">
+        <a href="https://www.instagram.com/hey.vinit" target="_blank" rel="noopener noreferrer" className="flex min-h-10 items-center gap-2 hover:text-text-primary">
+          <Image src="/vinit.jpg" alt="" width={48} height={48} className="size-6 rounded-full object-cover object-top" />
+          Built for athletes, by an athlete: hey.vinit
         </a>
+        <nav aria-label="Footer" className="flex gap-5">
+          <Link href="/blog" className="flex min-h-10 items-center hover:text-text-primary">Race guides</Link>
+          <Link href="/privacy" className="flex min-h-10 items-center hover:text-text-primary">Privacy</Link>
+          <Link href="/terms" className="flex min-h-10 items-center hover:text-text-primary">Terms</Link>
+        </nav>
+      </footer>
+    </div>
+  )
+}
+
+function Feature({ title, text, flip = false, children }: { title: string; text: string; flip?: boolean; children: React.ReactNode }) {
+  return (
+    <section className="mx-auto grid max-w-[1160px] items-center gap-6 px-5 py-12 lg:grid-cols-2 lg:gap-20 lg:py-16">
+      <div className={flip ? 'lg:order-2' : undefined}>
+        <h2 className="max-w-[18ch] text-[clamp(1.75rem,3.6vw,2.75rem)] leading-[1.05] font-semibold tracking-[-0.035em] text-balance">{title}</h2>
+        <p className="mt-4 max-w-[46ch] text-body-2-regular text-pretty text-text-secondary">{text}</p>
       </div>
-    </main>
+      <div className="min-w-0">{children}</div>
+    </section>
   )
 }

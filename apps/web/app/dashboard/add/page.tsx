@@ -97,9 +97,9 @@ function Field({
 }) {
   return (
     <div>
-      <label className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: '#aaa' }}>
+      <label className="flex items-center gap-1 text-xs font-semibold mb-1.5" style={{ color: '#666' }}>
         {label}
-        {optional && <span className="normal-case font-normal tracking-normal" style={{ color: '#ccc' }}>optional</span>}
+        {optional && <span className="normal-case font-normal tracking-normal" style={{ color: '#666' }}>optional</span>}
       </label>
       <input
         type={type}
@@ -107,7 +107,7 @@ function Field({
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
         className="w-full rounded-2xl px-4 py-3 text-sm outline-none"
-        style={{ background: '#F8F8F7', color: '#111', border: '1px solid #ECECEA' }}
+        style={{ background: '#F5F5F5', color: '#111', border: '1px solid #EBEBEB' }}
       />
     </div>
   )
@@ -116,7 +116,7 @@ function Field({
 function SportPicker({ value, onChange }: { value: SportKey; onChange: (s: SportKey) => void }) {
   return (
     <div>
-      <label className="text-[10px] font-semibold uppercase tracking-wider block mb-1.5" style={{ color: '#aaa' }}>
+      <label className="text-xs font-semibold block mb-1.5" style={{ color: '#666' }}>
         Sport / Event type
       </label>
       <div className="grid grid-cols-3 gap-2">
@@ -127,10 +127,10 @@ function SportPicker({ value, onChange }: { value: SportKey; onChange: (s: Sport
             onClick={() => onChange(s.key)}
             className="flex flex-col items-center gap-1 py-3 rounded-2xl text-xs font-semibold transition-all"
             style={{
-              background: value === s.key ? '#111' : '#F8F8F7',
+              background: value === s.key ? '#111' : '#F5F5F5',
               color: value === s.key ? 'white' : '#666',
               border: '1px solid',
-              borderColor: value === s.key ? '#111' : '#ECECEA',
+              borderColor: value === s.key ? '#111' : '#EBEBEB',
             }}
           >
             <span className="text-base leading-none">{s.icon}</span>
@@ -149,7 +149,7 @@ function DistancePicker({ sport, value, customValue, onSelect, onCustom }: {
   const options = SPORT_DISTANCES[sport]
   return (
     <div>
-      <label className="text-[10px] font-semibold uppercase tracking-wider block mb-1.5" style={{ color: '#aaa' }}>
+      <label className="text-xs font-semibold block mb-1.5" style={{ color: '#666' }}>
         {sport === 'hyrox' ? 'Format' : sport === 'triathlon' ? 'Distance / Format' : 'Distance'}
       </label>
       <div className="flex flex-wrap gap-2 mb-2">
@@ -160,10 +160,10 @@ function DistancePicker({ sport, value, customValue, onSelect, onCustom }: {
             onClick={() => onSelect(d.value)}
             className="px-3.5 py-2 rounded-xl text-xs font-semibold transition-all"
             style={{
-              background: value === d.value ? '#111' : '#F8F8F7',
+              background: value === d.value ? '#111' : '#F5F5F5',
               color: value === d.value ? 'white' : '#666',
               border: '1px solid',
-              borderColor: value === d.value ? '#111' : '#ECECEA',
+              borderColor: value === d.value ? '#111' : '#EBEBEB',
             }}
           >
             {d.label}
@@ -176,7 +176,7 @@ function DistancePicker({ sport, value, customValue, onSelect, onCustom }: {
           onChange={e => onCustom(e.target.value)}
           placeholder="e.g. 8K, 15K, 50K"
           className="w-full rounded-2xl px-4 py-3 text-sm outline-none"
-          style={{ background: '#F8F8F7', color: '#111', border: '1px solid #ECECEA' }}
+          style={{ background: '#F5F5F5', color: '#111', border: '1px solid #EBEBEB' }}
         />
       )}
     </div>
@@ -427,32 +427,32 @@ export default function AddRacePage() {
   if (done) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-5">
-        <CheckCircle2 size={44} style={{ color: '#FC4C02' }} />
-        <p className="font-bold text-xl" style={{ color: '#111' }}>
-          {tab === 'upcoming' ? 'Race added!' : 'Added to your passport!'}
+        <CheckCircle2 size={44} style={{ color: '#B33400' }} />
+        <p className="font-semibold text-xl" style={{ color: '#111' }}>
+          {tab === 'upcoming' ? 'Race added' : 'Race added'}
         </p>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen px-5 pt-14 pb-8">
+    <div className="min-h-screen mx-auto max-w-[640px] px-5 pt-6 pb-8">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <Link
           href="/dashboard"
           className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
-          style={{ background: 'white', border: '1px solid #F0F0EE' }}
+          style={{ background: 'white', border: '1px solid #EBEBEB' }}
         >
           <ArrowLeft size={16} color="#111" />
         </Link>
-        <h1 className="text-xl font-bold" style={{ color: '#111' }}>Add a race</h1>
+        <h1 className="text-xl font-semibold" style={{ color: '#111' }}>Add a race</h1>
       </div>
 
       {/* Top toggle */}
       <div
         className="flex rounded-2xl p-1 mb-6"
-        style={{ background: 'white', border: '1px solid #F0F0EE' }}
+        style={{ background: 'white', border: '1px solid #EBEBEB' }}
       >
         {(['upcoming', 'past'] as const).map(t => (
           <button
@@ -460,8 +460,8 @@ export default function AddRacePage() {
             onClick={() => { setTab(t); setPastMethod(null); setScrapeFallback(false); setScrapeSourceUrl('') }}
             className="flex-1 py-3 rounded-xl text-sm font-semibold transition-all"
             style={{
-              background: tab === t ? (t === 'upcoming' ? '#FC4C02' : '#111') : 'transparent',
-              color: tab === t ? 'white' : '#888',
+              background: tab === t ? '#111' : 'transparent',
+              color: tab === t ? 'white' : '#666',
             }}
           >
             {t === 'upcoming' ? 'Upcoming race' : 'Past race'}
@@ -474,7 +474,7 @@ export default function AddRacePage() {
         <form onSubmit={handleUpcomingSave}>
           <div
             className="rounded-3xl p-5 mb-4 flex flex-col gap-4"
-            style={{ background: 'white', border: '1px solid #F0F0EE' }}
+            style={{ background: 'white', border: '1px solid #EBEBEB' }}
           >
             <SportPicker
               value={upcomingSport}
@@ -515,10 +515,10 @@ export default function AddRacePage() {
               optional
             />
             <Field
-              label="Result link"
+              label="Event link"
               value={upcoming.resultUrl}
               onChange={v => setUpcoming(s => ({ ...s, resultUrl: v }))}
-              placeholder="https://results.example.com/..."
+              placeholder="https://event.example.com"
               optional
             />
           </div>
@@ -531,10 +531,10 @@ export default function AddRacePage() {
             type="submit"
             disabled={upcomingSaving}
             className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-white text-sm font-semibold disabled:opacity-50"
-            style={{ background: '#FC4C02' }}
+            style={{ background: '#111' }}
           >
             {upcomingSaving ? <Loader2 size={16} className="animate-spin" /> : null}
-            Add to passport
+            Add race
           </button>
         </form>
       )}
@@ -548,19 +548,19 @@ export default function AddRacePage() {
               {[
                 {
                   key: 'url' as const,
-                  icon: <Link2 size={18} style={{ color: '#FC4C02' }} />,
+                  icon: <Link2 size={18} style={{ color: '#B33400' }} />,
                   title: 'Paste result link',
                   sub: 'Webscorer, NYRR, Athlinks, mysamay.in and more',
                 },
                 {
                   key: 'manual' as const,
-                  icon: <PenLine size={18} style={{ color: '#FC4C02' }} />,
+                  icon: <PenLine size={18} style={{ color: '#B33400' }} />,
                   title: 'Enter manually',
                   sub: 'Type in your race name, time and details',
                 },
                 {
                   key: 'strava' as const,
-                  icon: <Zap size={18} style={{ color: '#aaa' }} />,
+                  icon: <Zap size={18} style={{ color: '#666' }} />,
                   title: 'Import from Strava',
                   sub: 'Pull races you\'ve logged on Strava',
                   comingSoon: true,
@@ -572,7 +572,7 @@ export default function AddRacePage() {
                   disabled={'comingSoon' in opt && opt.comingSoon}
                   className="relative flex items-center gap-4 rounded-3xl px-5 py-4 text-left transition-transform duration-75"
                   style={{
-                    background: 'white', border: '1px solid #F0F0EE',
+                    background: 'white', border: '1px solid #EBEBEB',
                     opacity: 'comingSoon' in opt && opt.comingSoon ? 0.5 : 1,
                     cursor: 'comingSoon' in opt && opt.comingSoon ? 'not-allowed' : 'pointer',
                   }}
@@ -587,16 +587,16 @@ export default function AddRacePage() {
                     <div className="flex items-center gap-2">
                       <p className="font-semibold text-sm" style={{ color: '#111' }}>{opt.title}</p>
                       {'comingSoon' in opt && opt.comingSoon && (
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: '#111', color: 'white' }}>
+                        <span className="text-xs font-semibold px-1.5 py-0.5 rounded-full" style={{ background: '#111', color: 'white' }}>
                           Soon
                         </span>
                       )}
                     </div>
-                    <p className="text-xs mt-0.5 truncate" style={{ color: '#aaa' }}>{opt.sub}</p>
+                    <p className="text-xs mt-0.5 truncate" style={{ color: '#666' }}>{opt.sub}</p>
                   </div>
                   {'comingSoon' in opt && opt.comingSoon
                     ? <span />
-                    : <ChevronRight size={16} color="#ccc" />
+                    : <ChevronRight size={16} color="#666" />
                   }
                 </button>
               ))}
@@ -608,9 +608,9 @@ export default function AddRacePage() {
             <>
               {(urlStep === 'input' || urlStep === 'error') && (
                 <form onSubmit={handleScrape}>
-                  <div className="rounded-3xl p-5 mb-4" style={{ background: 'white', border: '1px solid #F0F0EE' }}>
+                  <div className="rounded-3xl p-5 mb-4" style={{ background: 'white', border: '1px solid #EBEBEB' }}>
                     <div className="flex items-center gap-2 mb-3">
-                      <Link2 size={14} style={{ color: '#FC4C02' }} />
+                      <Link2 size={14} style={{ color: '#B33400' }} />
                       <p className="text-sm font-semibold" style={{ color: '#111' }}>Paste your result link</p>
                     </div>
                     <input
@@ -622,8 +622,8 @@ export default function AddRacePage() {
                       style={{ color: '#111', caretColor: '#FC4C02' }}
                       autoFocus
                     />
-                    <div className="h-px mt-2" style={{ background: '#F0F0EE' }} />
-                    <p className="text-xs mt-2" style={{ color: '#aaa' }}>
+                    <div className="h-px mt-2" style={{ background: '#EBEBEB' }} />
+                    <p className="text-xs mt-2" style={{ color: '#666' }}>
                       Works with Webscorer, NYRR, Athlinks, mysamay.in and more
                     </p>
                   </div>
@@ -635,15 +635,15 @@ export default function AddRacePage() {
                       type="button"
                       onClick={() => setPastMethod(null)}
                       className="w-12 min-h-[48px] flex items-center justify-center rounded-2xl"
-                      style={{ background: 'white', border: '1px solid #F0F0EE' }}
+                      style={{ background: 'white', border: '1px solid #EBEBEB' }}
                     >
-                      <ArrowLeft size={15} color="#888" />
+                      <ArrowLeft size={15} color="#666" />
                     </button>
                     <button
                       type="submit"
                       disabled={!url.trim()}
                       className="flex-1 py-4 rounded-2xl font-semibold text-white text-sm disabled:opacity-40"
-                      style={{ background: '#FC4C02' }}
+                      style={{ background: '#111' }}
                     >
                       Extract result
                     </button>
@@ -653,61 +653,61 @@ export default function AddRacePage() {
 
               {urlStep === 'loading' && (
                 <div className="flex flex-col items-center py-24 gap-4">
-                  <Loader2 size={28} className="animate-spin" style={{ color: '#FC4C02' }} />
-                  <p className="text-sm" style={{ color: '#888' }}>Reading your result...</p>
+                  <Loader2 size={28} className="animate-spin" style={{ color: '#B33400' }} />
+                  <p className="text-sm" style={{ color: '#666' }}>Reading your result...</p>
                 </div>
               )}
 
               {urlStep === 'preview' && preview && (
                 <div>
-                  <div className="rounded-3xl p-5 mb-4 flex flex-col gap-4" style={{ background: 'white', border: '1px solid #F0F0EE' }}>
-                    <p className="text-xs font-semibold tracking-wider uppercase" style={{ color: '#888' }}>
+                  <div className="rounded-3xl p-5 mb-4 flex flex-col gap-4" style={{ background: 'white', border: '1px solid #EBEBEB' }}>
+                    <p className="text-xs font-semibold" style={{ color: '#666' }}>
                       Confirm your result
                     </p>
 
                     {/* Race name — editable */}
                     <div>
-                      <label className="block text-[10px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: '#aaa' }}>Race name</label>
+                      <label className="block text-xs font-semibold mb-1.5" style={{ color: '#666' }}>Race name</label>
                       <input
                         value={preview.raceName}
                         onChange={e => setPreview(p => ({ ...p!, raceName: e.target.value }))}
                         className="w-full rounded-2xl px-4 py-3 text-sm font-semibold outline-none"
-                        style={{ background: '#F8F8F7', color: '#111', border: '1px solid #ECECEA' }}
+                        style={{ background: '#F5F5F5', color: '#111', border: '1px solid #EBEBEB' }}
                       />
                     </div>
 
                     {/* Date — editable */}
                     <div>
-                      <label className="block text-[10px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: '#aaa' }}>Race date</label>
+                      <label className="block text-xs font-semibold mb-1.5" style={{ color: '#666' }}>Race date</label>
                       <input
                         type="date"
                         value={preview.raceDate}
                         onChange={e => setPreview(p => ({ ...p!, raceDate: e.target.value }))}
                         className="w-full rounded-2xl px-4 py-3 text-sm outline-none"
-                        style={{ background: '#F8F8F7', color: '#111', border: '1px solid #ECECEA' }}
+                        style={{ background: '#F5F5F5', color: '#111', border: '1px solid #EBEBEB' }}
                       />
                     </div>
 
                     {/* Distance + Finish time — editable */}
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-[10px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: '#aaa' }}>Distance</label>
+                        <label className="block text-xs font-semibold mb-1.5" style={{ color: '#666' }}>Distance</label>
                         <input
                           value={preview.distance}
                           onChange={e => setPreview(p => ({ ...p!, distance: e.target.value }))}
                           placeholder="e.g. 21.1km"
                           className="w-full rounded-2xl px-3 py-3 text-sm font-semibold outline-none"
-                          style={{ background: '#F8F8F7', color: '#111', border: '1px solid #ECECEA' }}
+                          style={{ background: '#F5F5F5', color: '#111', border: '1px solid #EBEBEB' }}
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: '#aaa' }}>Finish time</label>
+                        <label className="block text-xs font-semibold mb-1.5" style={{ color: '#666' }}>Finish time</label>
                         <input
                           value={preview.netTime}
                           onChange={e => setPreview(p => ({ ...p!, netTime: e.target.value }))}
                           placeholder="e.g. 1:42:34"
                           className="w-full rounded-2xl px-3 py-3 text-sm font-semibold outline-none"
-                          style={{ background: '#F8F8F7', color: '#111', border: '1px solid #ECECEA' }}
+                          style={{ background: '#F5F5F5', color: '#111', border: '1px solid #EBEBEB' }}
                         />
                       </div>
                     </div>
@@ -715,14 +715,14 @@ export default function AddRacePage() {
                   <button
                     onClick={handleUrlSave}
                     className="w-full py-4 rounded-2xl font-semibold text-white text-sm mb-3"
-                    style={{ background: '#FC4C02' }}
+                    style={{ background: '#111' }}
                   >
-                    Add to passport
+                    Add race
                   </button>
                   <button
                     onClick={() => { setUrlStep('input'); setPreview(null) }}
                     className="w-full py-3 rounded-2xl text-sm font-medium"
-                    style={{ color: '#888' }}
+                    style={{ color: '#666' }}
                   >
                     Try a different link
                   </button>
@@ -731,8 +731,8 @@ export default function AddRacePage() {
 
               {urlStep === 'saving' && (
                 <div className="flex flex-col items-center py-24 gap-4">
-                  <Loader2 size={28} className="animate-spin" style={{ color: '#FC4C02' }} />
-                  <p className="text-sm" style={{ color: '#888' }}>Adding to your passport...</p>
+                  <Loader2 size={28} className="animate-spin" style={{ color: '#B33400' }} />
+                  <p className="text-sm" style={{ color: '#666' }}>Adding your race…</p>
                 </div>
               )}
             </>
@@ -748,16 +748,16 @@ export default function AddRacePage() {
                 >
                   <span className="text-base leading-none mt-0.5">⚡</span>
                   <div>
-                    <p className="text-xs font-semibold" style={{ color: '#FC4C02' }}>
+                    <p className="text-xs font-semibold" style={{ color: '#B33400' }}>
                       Couldn&apos;t read that link automatically
                     </p>
-                    <p className="text-xs mt-0.5" style={{ color: '#888' }}>
+                    <p className="text-xs mt-0.5" style={{ color: '#666' }}>
                       We pre-filled what we could — fill in the rest and save.
                     </p>
                   </div>
                 </div>
               )}
-              <div className="rounded-3xl p-5 mb-4 flex flex-col gap-4" style={{ background: 'white', border: '1px solid #F0F0EE' }}>
+              <div className="rounded-3xl p-5 mb-4 flex flex-col gap-4" style={{ background: 'white', border: '1px solid #EBEBEB' }}>
                 <SportPicker
                   value={manualSport}
                   onChange={s => { setManualSport(s); setManual(m => ({ ...m, distance: SPORT_DISTANCES[s][0].value, distanceCustom: '' })) }}
@@ -805,18 +805,18 @@ export default function AddRacePage() {
                   type="button"
                   onClick={() => { setPastMethod(null); setScrapeFallback(false); setScrapeSourceUrl('') }}
                   className="w-12 flex items-center justify-center rounded-2xl"
-                  style={{ background: 'white', border: '1px solid #F0F0EE' }}
+                  style={{ background: 'white', border: '1px solid #EBEBEB' }}
                 >
-                  <ArrowLeft size={15} color="#888" />
+                  <ArrowLeft size={15} color="#666" />
                 </button>
                 <button
                   type="submit"
                   disabled={manualSaving}
                   className="flex-1 flex items-center justify-center gap-2 py-4 rounded-2xl text-white text-sm font-semibold disabled:opacity-50"
-                  style={{ background: '#FC4C02' }}
+                  style={{ background: '#111' }}
                 >
                   {manualSaving ? <Loader2 size={16} className="animate-spin" /> : null}
-                  Add to passport
+                  Add race
                 </button>
               </div>
             </form>
@@ -826,8 +826,8 @@ export default function AddRacePage() {
             <>
               {stravaLoading && (
                 <div className="flex flex-col items-center py-24 gap-4">
-                  <Loader2 size={28} className="animate-spin" style={{ color: '#FC4C02' }} />
-                  <p className="text-sm" style={{ color: '#888' }}>Loading your Strava races...</p>
+                  <Loader2 size={28} className="animate-spin" style={{ color: '#B33400' }} />
+                  <p className="text-sm" style={{ color: '#666' }}>Loading your Strava races...</p>
                 </div>
               )}
 
@@ -837,7 +837,7 @@ export default function AddRacePage() {
                   <button
                     onClick={() => setPastMethod(null)}
                     className="w-full py-3 rounded-2xl text-sm font-medium"
-                    style={{ color: '#888', background: 'white', border: '1px solid #F0F0EE' }}
+                    style={{ color: '#666', background: 'white', border: '1px solid #EBEBEB' }}
                   >
                     Go back
                   </button>
@@ -846,11 +846,11 @@ export default function AddRacePage() {
 
               {!stravaLoading && !stravaError && stravaRaces.length === 0 && (
                 <div className="flex flex-col gap-3 items-center py-16">
-                  <p className="text-sm" style={{ color: '#888' }}>No races found on Strava.</p>
-                  <p className="text-xs text-center px-4" style={{ color: '#bbb' }}>
+                  <p className="text-sm" style={{ color: '#666' }}>No races found on Strava.</p>
+                  <p className="text-xs text-center px-4" style={{ color: '#666' }}>
                     Strava only marks activities as races when you set the workout type to &quot;Race&quot; in the app.
                   </p>
-                  <button onClick={() => setPastMethod(null)} className="text-sm font-medium" style={{ color: '#FC4C02' }}>
+                  <button onClick={() => setPastMethod(null)} className="text-sm font-medium" style={{ color: '#B33400' }}>
                     Go back
                   </button>
                 </div>
@@ -858,13 +858,13 @@ export default function AddRacePage() {
 
               {!stravaLoading && !stravaError && stravaRaces.length > 0 && (
                 <div>
-                  <div className="rounded-3xl overflow-hidden mb-4" style={{ background: 'white', border: '1px solid #F0F0EE' }}>
+                  <div className="rounded-3xl overflow-hidden mb-4" style={{ background: 'white', border: '1px solid #EBEBEB' }}>
                     <div className="px-5 pt-4 pb-2 flex items-center justify-between">
                       <div>
-                        <p className="text-xs font-semibold tracking-wider uppercase" style={{ color: '#888' }}>
+                        <p className="text-xs font-semibold" style={{ color: '#666' }}>
                           {stravaRaces.length} race{stravaRaces.length !== 1 ? 's' : ''} found
                         </p>
-                        <p className="text-[11px] mt-0.5" style={{ color: '#bbb' }}>
+                        <p className="text-xs mt-0.5" style={{ color: '#666' }}>
                           Only activities tagged as &quot;Race&quot; in Strava appear here
                         </p>
                       </div>
@@ -874,7 +874,7 @@ export default function AddRacePage() {
                           setStravaSelected(new Set(unimported))
                         }}
                         className="text-xs font-semibold"
-                        style={{ color: '#FC4C02' }}
+                        style={{ color: '#B33400' }}
                       >
                         Select all
                       </button>
@@ -882,7 +882,7 @@ export default function AddRacePage() {
 
                     {stravaRaces.map((race, i) => (
                       <div key={race.stravaActivityId}>
-                        {i > 0 && <div style={{ height: 1, background: '#F0F0EE' }} />}
+                        {i > 0 && <div style={{ height: 1, background: '#EBEBEB' }} />}
                         <button
                           onClick={() => !race.alreadyImported && toggleStravaSelect(race.stravaActivityId)}
                           className="w-full flex items-center gap-3 px-5 py-3.5 text-left"
@@ -892,7 +892,7 @@ export default function AddRacePage() {
                           <div
                             className="w-5 h-5 rounded-md shrink-0 flex items-center justify-center"
                             style={{
-                              background: race.alreadyImported ? '#F0F0EE' :
+                              background: race.alreadyImported ? '#EBEBEB' :
                                 stravaSelected.has(race.stravaActivityId) ? '#FC4C02' : 'white',
                               border: `1.5px solid ${race.alreadyImported ? '#E0E0E0' :
                                 stravaSelected.has(race.stravaActivityId) ? '#FC4C02' : '#E0E0E0'}`,
@@ -907,13 +907,13 @@ export default function AddRacePage() {
 
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-semibold truncate" style={{ color: '#111' }}>{race.name}</p>
-                            <p className="text-xs mt-0.5" style={{ color: '#888' }}>
+                            <p className="text-xs mt-0.5" style={{ color: '#666' }}>
                               {race.date ?? '—'} · {race.distance}
-                              {race.alreadyImported && <span style={{ color: '#bbb' }}> · already added</span>}
+                              {race.alreadyImported && <span style={{ color: '#666' }}> · already added</span>}
                             </p>
                           </div>
 
-                          <span className="text-sm font-bold shrink-0" style={{ color: '#111' }}>{race.time}</span>
+                          <span className="text-sm font-semibold shrink-0" style={{ color: '#111' }}>{race.time}</span>
                         </button>
                       </div>
                     ))}
@@ -928,15 +928,15 @@ export default function AddRacePage() {
                       type="button"
                       onClick={() => setPastMethod(null)}
                       className="w-12 min-h-[48px] flex items-center justify-center rounded-2xl"
-                      style={{ background: 'white', border: '1px solid #F0F0EE' }}
+                      style={{ background: 'white', border: '1px solid #EBEBEB' }}
                     >
-                      <ArrowLeft size={15} color="#888" />
+                      <ArrowLeft size={15} color="#666" />
                     </button>
                     <button
                       onClick={handleStravaImport}
                       disabled={stravaSelected.size === 0 || stravaImporting}
                       className="flex-1 flex items-center justify-center gap-2 py-4 rounded-2xl text-white text-sm font-semibold disabled:opacity-40"
-                      style={{ background: '#FC4C02' }}
+                      style={{ background: '#111' }}
                     >
                       {stravaImporting ? <Loader2 size={16} className="animate-spin" /> : <Zap size={15} />}
                       {stravaImporting

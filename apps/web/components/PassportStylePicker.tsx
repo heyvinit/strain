@@ -47,19 +47,19 @@ function TextureSwatch({ textureKey, selected, onSelect }: {
           boxShadow: selected
             ? '0 0 0 2.5px #FC4C02, 0 4px 12px rgba(0,0,0,0.15)'
             : '0 2px 8px rgba(0,0,0,0.1)',
-          border: selected ? 'none' : '1.5px solid #E0E0DE',
+          border: selected ? 'none' : '1.5px solid #EBEBEB',
           transition: 'box-shadow 0.18s ease',
           position: 'relative',
           overflow: 'hidden',
         }}
       >
         {selected && (
-          <div style={{ position: 'absolute', bottom: 4, right: 4, width: 14, height: 14, borderRadius: '50%', background: '#FC4C02', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ position: 'absolute', bottom: 4, right: 4, width: 14, height: 14, borderRadius: '50%', background: '#111', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Check size={8} color="white" strokeWidth={3} />
           </div>
         )}
       </div>
-      <span style={{ fontSize: 10, fontWeight: selected ? 700 : 500, color: selected ? '#111' : '#888', transition: 'color 0.15s' }}>
+      <span style={{ fontSize: 10, fontWeight: selected ? 700 : 500, color: selected ? '#111' : '#666', transition: 'color 0.15s' }}>
         {t.name}
       </span>
     </button>
@@ -112,7 +112,7 @@ function ColorSwatch({ colorKey, selected, onSelect }: {
           </div>
         )}
       </div>
-      <span style={{ fontSize: 10, fontWeight: selected ? 700 : 500, color: selected ? '#111' : '#888', transition: 'color 0.15s' }}>
+      <span style={{ fontSize: 10, fontWeight: selected ? 700 : 500, color: selected ? '#111' : '#666', transition: 'color 0.15s' }}>
         {c.name}
       </span>
     </button>
@@ -148,12 +148,10 @@ export default function PassportStylePicker({
   user,
   stats,
   username,
-  qrSvg,
 }: {
   user: DbUser
   stats: PassportStats
   username: string
-  qrSvg?: string
 }) {
   const router = useRouter()
   const initial = parseThemeString(user.passport_theme)
@@ -192,17 +190,17 @@ export default function PassportStylePicker({
   }
 
   return (
-    <div className="min-h-screen px-5 pt-14 pb-10" style={{ background: '#FAFAF8' }}>
+    <div className="min-h-screen mx-auto max-w-[640px] px-5 pt-6 pb-10" >
       {/* Header */}
       <div className="flex items-center gap-3 mb-8">
         <button
           onClick={() => router.back()}
           className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
-          style={{ background: 'white', border: '1px solid #F0F0EE' }}
+          style={{ background: 'white', border: '1px solid #EBEBEB' }}
         >
           <ArrowLeft size={16} color="#111" />
         </button>
-        <h1 className="text-xl font-bold" style={{ color: '#111' }}>Passport style</h1>
+        <h1 className="text-xl font-semibold" style={{ color: '#111' }}>Passport style</h1>
       </div>
 
       {/* Live passport preview */}
@@ -211,12 +209,12 @@ export default function PassportStylePicker({
         className="mb-8"
         style={{ animation: 'passportPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1)' }}
       >
-        <PassportCard user={user} stats={stats} username={username} isOwner qrSvg={qrSvg} theme={currentTheme} />
+        <PassportCard user={user} stats={stats} username={username} theme={currentTheme} />
       </div>
 
       {/* ── Texture picker ── */}
       <div className="mb-6">
-        <p className="text-[10px] font-bold tracking-widest uppercase mb-4" style={{ color: '#aaa' }}>
+        <p className="text-xs font-semibold mb-4" style={{ color: '#666' }}>
           Texture
         </p>
         <ScrollRow>
@@ -233,7 +231,7 @@ export default function PassportStylePicker({
 
       {/* ── Color picker ── */}
       <div className="mb-8">
-        <p className="text-[10px] font-bold tracking-widest uppercase mb-4" style={{ color: '#aaa' }}>
+        <p className="text-xs font-semibold mb-4" style={{ color: '#666' }}>
           Color
         </p>
         <ScrollRow>
