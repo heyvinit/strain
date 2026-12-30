@@ -3,12 +3,12 @@
 import dynamic from 'next/dynamic'
 import { useState } from 'react'
 import { ArrowLeft, Link2, PenLine, Loader2, ChevronRight, Zap } from 'lucide-react'
-import Link from 'next/link'
 import { DistancePicker, Field, SPORT_DISTANCES, SportPicker } from '@/components/RaceFields'
 import type { SportKey } from '@/components/RaceFields'
 import type { Added } from '@/components/RaceAdded'
 import type { DbUserRace } from '@/lib/supabase'
 import UpcomingRaceForm from '@/components/UpcomingRaceForm'
+import ScreenHeader from '@/components/ScreenHeader'
 
 // Brings the whole race list with it, for the logo
 const RaceAdded = dynamic(() => import('@/components/RaceAdded'))
@@ -247,18 +247,8 @@ function AddRace({ start, onAgain }: { start: Start; onAgain: (next: Start) => v
   }
 
   return (
-    <div className="min-h-screen mx-auto max-w-[640px] px-5 pt-6 pb-8">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
-        <Link
-          href="/dashboard"
-          className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
-          style={{ background: 'white', border: '1px solid #EBEBEB' }}
-        >
-          <ArrowLeft size={16} color="#111" />
-        </Link>
-        <h1 className="text-xl font-semibold" style={{ color: '#111' }}>Add a race</h1>
-      </div>
+    <div className="mx-auto max-w-[640px] px-5 pt-2 pb-8">
+      <ScreenHeader title="Add a race" backHref="/dashboard" />
 
       {/* Top toggle */}
       <div
@@ -365,6 +355,9 @@ function AddRace({ start, onAgain }: { start: Start; onAgain: (next: Start) => v
                     </div>
                     <input
                       type="url"
+                      inputMode="url"
+                      autoCapitalize="off"
+                      autoCorrect="off"
                       value={url}
                       onChange={e => setUrl(e.target.value)}
                       placeholder="https://results.example.com/..."

@@ -12,31 +12,35 @@ const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-grote
 const spaceMono = Space_Mono({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-mono' })
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://myrace.fyi'),
   title: 'myrace.fyi: one link for every race',
   description: 'Your next race, personal bests, official results and links on one page for your bio.',
+  openGraph: { siteName: 'myrace.fyi', type: 'website' },
+  twitter: { card: 'summary_large_image' },
   manifest: '/manifest.json',
   icons: {
     icon: '/favicon.png',
-    apple: '/favicon.png',
+    apple: '/icons/apple-touch-icon.png',
   },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'myrace.fyi',
+    title: 'Myrace',
   },
+  formatDetection: { telephone: false, date: false, address: false, email: false },
 }
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#ffffff',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable} ${spaceMono.variable}`}>
       <head>
-        <meta name="theme-color" content="#ffffff" />
-        <link rel="apple-touch-icon" href="/icons/icon-192x192.svg" />
         <script dangerouslySetInnerHTML={{ __html: `if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')` }} />
       </head>
       <body className="antialiased">

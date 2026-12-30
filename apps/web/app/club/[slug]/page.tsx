@@ -70,19 +70,19 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
   }))
 
   return (
-    <div className="min-h-screen px-5 pt-14 pb-10 max-w-[500px] mx-auto">
+    <div className="min-h-dvh px-5 pt-4 pb-10 max-w-[500px] mx-auto">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <Link
           href="/dashboard"
-          className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+          className="w-11 h-11 rounded-full flex items-center justify-center shrink-0"
           style={{ background: 'white', border: '1px solid #F0F0EE' }}
         >
           <ArrowLeft size={15} color="#111" />
         </Link>
         <div className="min-w-0">
-          <h1 className="text-lg font-bold leading-tight truncate" style={{ color: '#111' }}>{club.name}</h1>
-          <p className="text-xs" style={{ color: '#aaa' }}>
+          <h1 className="text-lg font-semibold leading-tight truncate" style={{ color: '#111' }}>{club.name}</h1>
+          <p className="text-xs" style={{ color: '#666' }}>
             {club.city ? `${club.city} · ` : ''}{members.length} member{members.length !== 1 ? 's' : ''}
           </p>
         </div>
@@ -91,7 +91,7 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
             href={club.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-auto w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+            className="ml-auto w-11 h-11 rounded-full flex items-center justify-center shrink-0"
             style={{ background: 'white', border: '1px solid #F0F0EE' }}
           >
             <ExternalLink size={15} color="#aaa" />
@@ -108,11 +108,11 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
       <div className="rounded-3xl overflow-hidden" style={{ background: 'white', border: '1px solid #F0F0EE' }}>
         <div className="flex items-center gap-2 px-5 pt-5 pb-3">
           <Users size={13} color="#aaa" />
-          <p className="text-[10px] font-bold tracking-widest uppercase" style={{ color: '#aaa' }}>Members</p>
+          <p className="text-xs font-semibold" style={{ color: '#666' }}>Members</p>
         </div>
 
         {members.length === 0 && (
-          <p className="px-5 pb-5 text-sm" style={{ color: '#bbb' }}>No members yet.</p>
+          <p className="px-5 pb-5 text-sm" style={{ color: '#666' }}>No members yet.</p>
         )}
 
         {members.map((m, i) => (
@@ -125,7 +125,7 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
               {m.user.avatar_url ? (
                 <img src={m.user.avatar_url} alt={m.user.name ?? ''} className="w-9 h-9 rounded-2xl object-cover shrink-0" />
               ) : (
-                <div className="w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 text-white text-sm font-bold" style={{ background: '#FC4C02' }}>
+                <div className="w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 text-white text-sm font-semibold" style={{ background: '#FC4C02' }}>
                   {(m.user.name ?? m.user.username)[0]?.toUpperCase()}
                 </div>
               )}
@@ -133,19 +133,19 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
                 <p className="text-sm font-semibold leading-tight truncate" style={{ color: '#111' }}>
                   {m.user.name ?? m.user.username}
                   {m.role === 'admin' && (
-                    <span className="ml-1.5 text-[10px] font-bold tracking-wide px-1.5 py-0.5 rounded-md" style={{ background: '#F0F0EE', color: '#888' }}>ADMIN</span>
+                    <span className="ml-1.5 text-xs font-semibold tracking-wide px-1.5 py-0.5 rounded-md" style={{ background: '#F0F0EE', color: '#666' }}>ADMIN</span>
                   )}
                 </p>
-                <p className="text-xs mt-0.5" style={{ color: '#aaa' }}>@{m.user.username}</p>
+                <p className="text-xs mt-0.5" style={{ color: '#666' }}>@{m.user.username}</p>
               </div>
               <div className="text-right shrink-0">
-                <p className="text-sm font-bold" style={{ color: '#111' }}>{m.race_count}</p>
-                <p className="text-[10px]" style={{ color: '#aaa' }}>races</p>
+                <p className="text-sm font-semibold" style={{ color: '#111' }}>{m.race_count}</p>
+                <p className="text-xs" style={{ color: '#666' }}>races</p>
               </div>
               {m.marathon_pb && (
                 <div className="text-right shrink-0 ml-3">
-                  <p className="text-sm font-bold" style={{ color: '#111' }}>{m.marathon_pb.replace(/^0(\d):/, '$1:')}</p>
-                  <p className="text-[10px]" style={{ color: '#aaa' }}>marathon</p>
+                  <p className="text-sm font-semibold" style={{ color: '#111' }}>{m.marathon_pb.replace(/^0(\d):/, '$1:')}</p>
+                  <p className="text-xs" style={{ color: '#666' }}>marathon</p>
                 </div>
               )}
             </Link>

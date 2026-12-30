@@ -21,13 +21,8 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
 
   if (!user) return { title: 'Athlete page | myrace.fyi' }
   return {
-    title: `${user.name} | myrace.fyi`,
-    description: `${user.name}'s next race, personal bests and official results.`,
-    twitter: {
-      card: 'summary_large_image',
-      title: `${user.name} | myrace.fyi`,
-      description: `${user.name}'s next race, personal bests and official results.`,
-    },
+    title: `${user.name ?? username} | myrace.fyi`,
+    description: `${user.name ?? username}'s next race, personal bests and official results.`,
   }
 }
 

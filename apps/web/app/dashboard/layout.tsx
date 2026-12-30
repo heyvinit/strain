@@ -7,7 +7,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!session?.user) redirect('/login')
 
   return (
-    <div className="min-h-screen bg-background-full pb-32">
+    <div className="min-h-dvh bg-background-full pb-[calc(7rem+env(safe-area-inset-bottom))]">
       {children}
       <BottomNav />
     </div>

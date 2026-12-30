@@ -42,14 +42,14 @@ export default function AthletePage({ user, races, qrSvg, basePath, backHref, ph
   const home = [user.city, user.country].filter(Boolean).join(', ')
 
   return (
-    <div className="min-h-screen bg-background-full text-text-primary">
+    <div className="min-h-dvh bg-background-full text-text-primary">
       <header className="mx-auto flex max-w-[1080px] items-center justify-between px-5 py-4">
         {backHref ? (
-          <ButtonLink href={backHref} variant="secondary" leadingIcon={RiArrowLeftLine} className="h-10">Dashboard</ButtonLink>
+          <ButtonLink href={backHref} variant="secondary" leadingIcon={RiArrowLeftLine} className="h-11">Dashboard</ButtonLink>
         ) : (
-          <Link href="/" aria-label="myrace home" className="flex min-h-10 items-center"><img src="/myrace-logo.svg" alt="" className="h-5 w-auto" /></Link>
+          <Link href="/" aria-label="myrace home" className="flex min-h-11 items-center"><img src="/myrace-logo.svg" alt="" className="h-5 w-auto" /></Link>
         )}
-        <ShareDialog username={user.username} qrSvg={qrSvg} iconOnly className="size-10" />
+        <ShareDialog username={user.username} qrSvg={qrSvg} iconOnly className="size-11" />
       </header>
 
       <main className={cx('mx-auto grid max-w-[1080px] gap-10 px-5 pt-4 pb-16', !phone && 'lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-16 lg:pt-10')}>

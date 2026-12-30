@@ -26,7 +26,7 @@ export default async function LoginPage() {
   if (session) redirect('/dashboard')
 
   return (
-    <main className="grid min-h-screen bg-background-full text-text-primary lg:grid-cols-2">
+    <main className="grid min-h-dvh bg-background-full text-text-primary lg:grid-cols-2">
       <div className="flex flex-col px-5 py-4 sm:px-8">
         <Link href="/" className="flex min-h-10 items-center self-start"><img src="/myrace-logo.svg" alt="myrace home" className="h-6 w-auto" /></Link>
         <div className="mx-auto flex w-full max-w-[360px] flex-1 flex-col justify-center gap-8 py-12">

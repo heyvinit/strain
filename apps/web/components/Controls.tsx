@@ -127,8 +127,10 @@ export default function Controls({ style, onChange }: ControlsProps) {
               key={c.value}
               onClick={() => set({ textColor: c.value })}
               title={c.label}
+              aria-label={`${c.label} text`}
+              aria-pressed={style.textColor === c.value}
               style={{ backgroundColor: c.value }}
-              className={`w-8 h-8 rounded-full border-2 transition-transform active:scale-95 ${
+              className={`w-11 h-11 rounded-full border-2 transition-transform active:scale-95 ${
                 style.textColor === c.value
                   ? 'border-blue-500 scale-110'
                   : 'border-zinc-300 hover:scale-105'
@@ -136,11 +138,12 @@ export default function Controls({ style, onChange }: ControlsProps) {
             />
           ))}
           <div
-            className="relative w-8 h-8 rounded-full overflow-hidden cursor-pointer border-2 border-zinc-300 hover:scale-105 transition-transform"
+            className="relative w-11 h-11 rounded-full overflow-hidden cursor-pointer border-2 border-zinc-300 hover:scale-105 transition-transform"
             style={{ background: 'conic-gradient(red,yellow,lime,aqua,blue,magenta,red)' }}
           >
             <input
               type="color"
+              aria-label="Pick any text color"
               value={style.textColor}
               onChange={e => set({ textColor: e.target.value })}
               className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
@@ -157,7 +160,7 @@ export default function Controls({ style, onChange }: ControlsProps) {
             <button
               key={f.value}
               onClick={() => set({ fontFamily: f.value })}
-              className={`flex-1 py-2 rounded-lg text-xs font-medium border transition-colors ${
+              className={`flex-1 min-h-11 rounded-lg text-sm font-medium border transition-colors ${
                 style.fontFamily === f.value
                   ? 'bg-zinc-900 text-white border-zinc-900'
                   : 'bg-transparent text-zinc-600 border-zinc-200 hover:border-zinc-400'
@@ -206,7 +209,7 @@ export default function Controls({ style, onChange }: ControlsProps) {
             <button
               key={t.key}
               onClick={() => set({ [t.key]: !style[t.key] })}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+              className={`min-h-11 px-4 rounded-lg text-sm font-medium border transition-colors ${
                 style[t.key]
                   ? 'bg-zinc-900 text-white border-zinc-900'
                   : 'bg-transparent text-zinc-600 border-zinc-200 hover:border-zinc-400'
@@ -252,6 +255,7 @@ function NoteEditor({ style, set }: { style: CardStyle; set: (patch: Partial<Car
     <div>
       <p className="text-xs font-semibold text-zinc-600 mb-2.5">Race Note</p>
       <textarea
+        aria-label="Race note"
         value={style.noteRaw}
         onChange={handleNoteChange}
         placeholder="Describe your race... (e.g. First half marathon! Ran through the rain. Finished strong.)"
@@ -266,7 +270,7 @@ function NoteEditor({ style, set }: { style: CardStyle; set: (patch: Partial<Car
               <button
                 key={s}
                 onClick={() => toggleNote(s)}
-                className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors leading-snug text-left ${
+                className={`min-h-11 px-4 py-2 rounded-full text-sm font-medium border transition-colors leading-snug text-left ${
                   active
                     ? 'bg-zinc-900 text-white border-zinc-900'
                     : 'bg-transparent text-zinc-600 border-zinc-200 hover:border-zinc-400'

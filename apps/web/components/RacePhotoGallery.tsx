@@ -110,6 +110,7 @@ export default function RacePhotoGallery({
         {photos.map((photo, i) => (
           <button
             key={photo.id}
+            aria-label={`Open photo ${i + 1}`}
             onClick={() => { setViewerIndex(i); setViewerOpen(true) }}
             style={{
               position: 'relative',
@@ -139,7 +140,7 @@ export default function RacePhotoGallery({
                   padding: '2px 6px',
                 }}
               >
-                <span style={{ color: 'white', fontSize: 8, fontWeight: 800 }}>COVER</span>
+                <span style={{ color: 'white', fontSize: 11, fontWeight: 600 }}>Cover</span>
               </div>
             )}
           </button>
@@ -164,13 +165,13 @@ export default function RacePhotoGallery({
             }}
           >
             {uploading ? (
-              <span style={{ color: '#666', fontSize: 10, padding: '0 6px', textAlign: 'center' }}>
+              <span style={{ color: '#666', fontSize: 12, padding: '0 6px', textAlign: 'center' }}>
                 {uploadLabel}
               </span>
             ) : (
               <>
                 <Camera size={16} color="#666" />
-                <span style={{ color: '#666', fontSize: 10 }}>
+                <span style={{ color: '#666', fontSize: 12 }}>
                   {photos.length === 0 ? 'Add photos' : 'Add more'}
                 </span>
               </>
@@ -201,18 +202,19 @@ export default function RacePhotoGallery({
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              padding: '16px 20px',
+              padding: 'max(12px, env(safe-area-inset-top)) 16px 12px',
               flexShrink: 0,
             }}
           >
             <button
+              aria-label="Close photo"
               onClick={() => setViewerOpen(false)}
               style={{
                 background: 'rgba(255,255,255,0.1)',
                 border: 'none',
                 borderRadius: '50%',
-                width: 34,
-                height: 34,
+                width: 44,
+                height: 44,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -224,7 +226,7 @@ export default function RacePhotoGallery({
             <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13 }}>
               {viewerIndex + 1} / {photos.length}
             </span>
-            <div style={{ width: 34 }} />
+            <div style={{ width: 44 }} />
           </div>
 
           {/* Photo area — swipeable */}
@@ -247,21 +249,23 @@ export default function RacePhotoGallery({
             {photos.length > 1 && (
               <>
                 <button
+                  aria-label="Previous photo"
                   onClick={() => navigate(-1)}
                   style={{
                     position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)',
                     background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '50%',
-                    width: 38, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
+                    width: 44, height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
                   }}
                 >
                   <ChevronLeft size={20} color="white" />
                 </button>
                 <button
+                  aria-label="Next photo"
                   onClick={() => navigate(1)}
                   style={{
                     position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)',
                     background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '50%',
-                    width: 38, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
+                    width: 44, height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
                   }}
                 >
                   <ChevronRight size={20} color="white" />
@@ -294,7 +298,7 @@ export default function RacePhotoGallery({
 
           {/* Bottom actions — owner only */}
           {!readOnly && (
-            <div style={{ padding: '12px 20px 32px', display: 'flex', gap: 10, flexShrink: 0 }}>
+            <div style={{ padding: '12px 20px max(20px, env(safe-area-inset-bottom))', display: 'flex', gap: 10, flexShrink: 0 }}>
               <button
                 onClick={() => handleSetThumbnail(current.id)}
                 disabled={current.is_thumbnail}
@@ -311,13 +315,14 @@ export default function RacePhotoGallery({
                 {current.is_thumbnail ? 'Cover photo' : 'Set as cover'}
               </button>
               <button
+                aria-label="Delete photo"
                 onClick={() => handleDelete(current.id)}
                 style={{
-                  width: 50, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  width: 52, minHeight: 48, display: 'flex', alignItems: 'center', justifyContent: 'center',
                   borderRadius: 16, background: 'rgba(255,255,255,0.08)', border: 'none', cursor: 'pointer',
                 }}
               >
-                <Trash2 size={16} color="#666" />
+                <Trash2 size={18} color="white" />
               </button>
             </div>
           )}

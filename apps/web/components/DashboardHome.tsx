@@ -118,7 +118,7 @@ export default function DashboardHome({ user, races, qrSvg, racesPath, publicHre
         {bests.length > 0 && <Section title="Personal bests"><PersonalBests bests={bests} racesPath={racesPath} /></Section>}
 
         {rows.length > 0 && (
-          <Section title="Results" count={rows.length} action={<ButtonLink href="/dashboard/add" variant="secondary" leadingIcon={RiAddLine} className="h-10">Add result</ButtonLink>}>
+          <Section title="Results" count={rows.length} action={<ButtonLink href="/dashboard/add" variant="secondary" leadingIcon={RiAddLine} className="h-11">Add result</ButtonLink>}>
             <p className="mb-4 max-w-[60ch] text-body-regular text-text-secondary">
               Registration asking for proof of time? Copy the official link from any race.
               {withoutProof > 0 && ` ${withoutProof} ${withoutProof === 1 ? 'race still needs one' : 'races still need one'}.`}

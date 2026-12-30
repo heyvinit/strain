@@ -23,6 +23,8 @@ export default function RaceList({ rows, owner = false }: { rows: RaceRow[]; own
   const [expanded, setExpanded] = useState(false)
 
   const sports = useMemo(() => [...new Map(rows.map(r => [r.sport, r.sportLabel]))], [rows])
+  // A handful of races needs no filter
+  const filterable = sports.length > 1 && rows.length > 4
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   const matches = rows.filter(r =>
     (sport === 'all' || r.sport === sport) && words.every(w => r.searchText.includes(w)))
@@ -33,7 +35,7 @@ export default function RaceList({ rows, owner = false }: { rows: RaceRow[]; own
 
   return (
     <div>
-      {(sports.length > 1 || (owner && rows.length > 4)) && (
+      {(filterable || (owner && rows.length > 4)) && (
         <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
           {owner && rows.length > 4 && (
             <Input
@@ -45,15 +47,15 @@ export default function RaceList({ rows, owner = false }: { rows: RaceRow[]; own
               className="w-full sm:flex-1"
             />
           )}
-          {sports.length > 1 && (
+          {filterable && (
             <div className="-mx-1 overflow-x-auto px-1 [scrollbar-width:none]">
               <SegmentedControl
                 aria-label="Filter by sport"
                 selectedKeys={[sport]}
                 onSelectionChange={keys => { setSport(String([...keys][0])); setExpanded(false) }}
               >
-                <SegmentedControlItem id="all" className="min-h-9">All</SegmentedControlItem>
-                {sports.map(([id, label]) => <SegmentedControlItem key={id} id={id} className="min-h-9">{label}</SegmentedControlItem>)}
+                <SegmentedControlItem id="all" className="min-h-11 px-3">All</SegmentedControlItem>
+                {sports.map(([id, label]) => <SegmentedControlItem key={id} id={id} className="min-h-11 px-3">{label}</SegmentedControlItem>)}
               </SegmentedControl>
             </div>
           )}
@@ -87,7 +89,7 @@ export default function RaceList({ rows, owner = false }: { rows: RaceRow[]; own
 function Row({ row, owner }: { row: RaceRow; owner: boolean }) {
   return (
     <li className="group relative flex items-center gap-3 rounded-xl bg-background-primary-default p-2 shadow-card transition-colors hover:bg-neutral-50">
-      <span className="relative h-14 w-11 shrink-0 overflow-hidden rounded-lg bg-background-tertiary-default">
+      <span className="relative h-14 w-11 shrink-0 max-[350px]:hidden overflow-hidden rounded-lg bg-background-tertiary-default">
         <Image src={row.image} alt="" fill sizes="44px" className="object-cover" />
       </span>
 
@@ -104,17 +106,17 @@ function Row({ row, owner }: { row: RaceRow; owner: boolean }) {
       </div>
 
       {/* Sits above the row's stretched link. */}
-      <div className="relative z-10 flex w-10 shrink-0 justify-center">
+      <div className="relative z-10 flex w-11 shrink-0 justify-center">
         {owner && row.resultUrl && (
-          <CopyButton iconOnly text={row.resultUrl} label={`Copy official result link for ${row.name}`} message="Result link copied" className="size-10" />
+          <CopyButton iconOnly text={row.resultUrl} label={`Copy official result link for ${row.name}`} message="Result link copied" className="size-11" />
         )}
         {owner && !row.resultUrl && (
-          <Link href={row.href} aria-label={`Add a result link to ${row.name}`} title="Add result link" className="grid size-10 place-items-center rounded-2lg border border-dashed border-border-button-hover text-text-secondary">
+          <Link href={row.href} aria-label={`Add a result link to ${row.name}`} title="Add result link" className="grid size-11 place-items-center rounded-2lg border border-dashed border-border-button-hover text-text-secondary">
             <RiAddLine className="size-5" aria-hidden />
           </Link>
         )}
         {!owner && row.resultUrl && (
-          <a href={row.resultUrl} target="_blank" rel="noopener noreferrer" aria-label={`Official result for ${row.name}`} title="Official result" className="grid size-10 place-items-center rounded-2lg text-text-secondary hover:bg-background-secondary-default hover:text-text-primary">
+          <a href={row.resultUrl} target="_blank" rel="noopener noreferrer" aria-label={`Official result for ${row.name}`} title="Official result" className="grid size-11 place-items-center rounded-2lg text-text-secondary hover:bg-background-secondary-default hover:text-text-primary">
             <RiArrowRightUpLine className="size-5" aria-hidden />
           </a>
         )}

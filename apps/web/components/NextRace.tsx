@@ -49,14 +49,14 @@ export default function NextRace({ race, racesPath, owner = false }: { race: DbU
           <p className="text-body-regular text-white/80">{facts.join(' · ')}</p>
 
           <div className="mt-4 flex flex-wrap gap-2">
-            {race.race_date && <CalendarButton id={race.id} name={race.race_name} date={race.race_date} place={place} className="h-10 border-transparent" />}
+            {race.race_date && <CalendarButton id={race.id} name={race.race_name} date={race.race_date} place={place} className="h-11 border-transparent" />}
             {eventUrl && (
-              <ButtonLink href={eventUrl} target="_blank" rel="noopener noreferrer" variant="secondary" trailingIcon={RiArrowRightUpLine} className="h-10 border-transparent">
+              <ButtonLink href={eventUrl} target="_blank" rel="noopener noreferrer" variant="secondary" trailingIcon={RiArrowRightUpLine} className="h-11 border-transparent">
                 Event page
               </ButtonLink>
             )}
             {owner && (
-              <ButtonLink href={`${racesPath}/${race.id}`} variant="secondary" leadingIcon={RiPencilLine} className="h-10 border-transparent">Edit</ButtonLink>
+              <ButtonLink href={`${racesPath}/${race.id}`} variant="secondary" leadingIcon={RiPencilLine} className="h-11 border-transparent">Edit</ButtonLink>
             )}
           </div>
         </div>

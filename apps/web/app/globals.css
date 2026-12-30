@@ -1,8 +1,52 @@
 /* Tailwind and the design tokens come from styles/globals.css (BoardUI) and
  * styles/brand.css. Only app-wide behaviour lives here. */
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Clear of the notch when a phone is held sideways */
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
+/* No double-tap zoom delay on anything that can be pressed */
+a,
+button,
+input,
+label,
+select,
+textarea,
+summary,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+/* iPhones zoom the whole page into any field with text under 16px */
+@media (pointer: coarse), (max-width: 767px) {
+  input:not([type='checkbox'], [type='radio']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* The tab bar steps aside while the keyboard is up */
+@media (pointer: coarse) {
+  .tab-bar {
+    transition: translate 0.2s ease, visibility 0.2s;
+  }
+
+  body:has(input:not([type='checkbox'], [type='radio'], [type='color'], [type='file']):focus, textarea:focus) .tab-bar {
+    translate: 0 100%;
+    visibility: hidden;
+  }
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
 }
 
 /* ── Tap feedback ── data-pressing is set by TapFeedback.tsx via touchstart /

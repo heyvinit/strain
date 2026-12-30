@@ -65,11 +65,11 @@ function Field({ label, value, onChange, placeholder = '', type = 'text', option
   placeholder?: string; type?: string; optional?: boolean
 }) {
   return (
-    <div>
-      <label className="flex items-center gap-1 text-xs font-semibold mb-1.5" style={{ color: '#666' }}>
+    <label className="block">
+      <span className="flex items-center gap-1 text-xs font-semibold mb-1.5" style={{ color: '#666' }}>
         {label}
         {optional && <span className="normal-case font-normal tracking-normal" style={{ color: '#666' }}>optional</span>}
-      </label>
+      </span>
       <input
         type={type}
         value={value}
@@ -78,7 +78,7 @@ function Field({ label, value, onChange, placeholder = '', type = 'text', option
         className="w-full rounded-2xl px-4 py-3 text-sm outline-none"
         style={{ background: '#F5F5F5', color: '#111', border: '1px solid #EBEBEB' }}
       />
-    </div>
+    </label>
   )
 }
 
@@ -218,6 +218,7 @@ export default function RaceActions({ raceId, status, race }: RaceActionsProps) 
                   key={s.key}
                   type="button"
                   onClick={() => { setEditSport(s.key); setForm(f => ({ ...f, distance: SPORT_DISTANCES[s.key][0].value, distanceCustom: '' })) }}
+                  aria-pressed={editSport === s.key}
                   className="flex flex-col items-center gap-1 py-3 rounded-2xl text-xs font-semibold transition-all active:scale-[0.97]"
                   style={{
                     background: editSport === s.key ? '#111' : '#F5F5F5',
@@ -246,7 +247,8 @@ export default function RaceActions({ raceId, status, race }: RaceActionsProps) 
                   key={d.value}
                   type="button"
                   onClick={() => setForm(f => ({ ...f, distance: d.value }))}
-                  className="px-3.5 py-2 rounded-xl text-xs font-semibold transition-all active:scale-[0.97]"
+                  aria-pressed={form.distance === d.value}
+                  className="min-h-11 px-4 rounded-xl text-sm font-semibold transition-all active:scale-[0.97]"
                   style={{
                     background: form.distance === d.value ? '#111' : '#F5F5F5',
                     color: form.distance === d.value ? 'white' : '#666',
@@ -293,6 +295,7 @@ export default function RaceActions({ raceId, status, race }: RaceActionsProps) 
         <div className="flex gap-2">
           <button
             type="button"
+            aria-label="Stop editing"
             onClick={() => setEditing(false)}
             className="w-12 flex items-center justify-center rounded-2xl active:scale-[0.97] transition-transform"
             style={{ background: 'white', border: '1px solid #EBEBEB' }}

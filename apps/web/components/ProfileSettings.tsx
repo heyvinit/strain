@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { Pencil, Camera, Loader2 } from 'lucide-react'
 import Link from 'next/link'
+import { Switch } from '@/components/base/switch/switch'
 import { logout } from '@/app/actions'
 import { compressImage } from '@/lib/compress-image'
 
@@ -13,28 +14,6 @@ interface Props {
   email: string | null
   emailPreRace: boolean
   emailPostRace: boolean
-}
-
-function Toggle({ checked, onChange, disabled }: { checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      onClick={() => !disabled && onChange(!checked)}
-      className="relative shrink-0 transition-all"
-      style={{
-        width: 44, height: 26,
-        borderRadius: 999,
-        background: checked ? '#111' : '#EBEBEB',
-        opacity: disabled ? 0.5 : 1,
-        cursor: disabled ? 'not-allowed' : 'pointer',
-      }}
-    >
-      <div
-        className="absolute top-[3px] w-5 h-5 rounded-full bg-white shadow-sm transition-all duration-200"
-        style={{ left: checked ? 21 : 3 }}
-      />
-    </button>
-  )
 }
 
 export default function ProfileSettings({ name, username, avatarUrl, email, emailPreRace, emailPostRace }: Props) {
@@ -114,6 +93,7 @@ export default function ProfileSettings({ name, username, avatarUrl, email, emai
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={avatarUploading}
+          aria-label="Change profile photo"
           className="relative shrink-0 group"
         >
           {currentAvatar ? (
@@ -160,7 +140,7 @@ export default function ProfileSettings({ name, username, avatarUrl, email, emai
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="text-xs mt-1 font-medium"
+              className="-mb-2 flex min-h-11 items-center text-sm font-medium"
               style={{ color: '#B33400' }}
             >
               Change photo
@@ -177,6 +157,8 @@ export default function ProfileSettings({ name, username, avatarUrl, email, emai
           <div className="flex flex-col gap-2">
             <input
               type="email"
+              inputMode="email"
+              autoComplete="email"
               value={emailValue}
               onChange={e => setEmailValue(e.target.value)}
               placeholder="you@example.com"
@@ -205,15 +187,16 @@ export default function ProfileSettings({ name, username, avatarUrl, email, emai
           </div>
         ) : (
           <div className="flex items-center justify-between">
-            <p className="text-sm" style={{ color: hasEmail ? '#111' : '#bbb' }}>
+            <p className="text-sm" style={{ color: hasEmail ? '#111' : '#666' }}>
               {email || 'No email added'}
             </p>
             <button
               onClick={() => setEditingEmail(true)}
-              className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+              aria-label="Change email"
+              className="size-11 rounded-xl flex items-center justify-center shrink-0"
               style={{ background: '#F5F5F5' }}
             >
-              <Pencil size={13} color="#666" />
+              <Pencil size={16} color="#666" />
             </button>
           </div>
         )}
@@ -236,7 +219,7 @@ export default function ProfileSettings({ name, username, avatarUrl, email, emai
                 <p className="text-sm font-medium" style={{ color: '#111' }}>{item.label}</p>
                 <p className="text-xs mt-0.5" style={{ color: '#666' }}>{item.sub}</p>
               </div>
-              <Toggle checked={item.value} onChange={v => togglePref(item.key, v)} disabled={prefSaving || !hasEmail} />
+              <Switch size="lg" aria-label={item.label} isSelected={item.value} onChange={v => togglePref(item.key, v)} isDisabled={!hasEmail} className="min-h-11 shrink-0" />
             </div>
           </div>
         ))}
@@ -263,7 +246,7 @@ export default function ProfileSettings({ name, username, avatarUrl, email, emai
       <div className="text-center pb-2">
         <Link
           href="/blog"
-          className="text-xs"
+          className="inline-flex min-h-11 items-center px-3 text-sm"
           style={{ color: '#666' }}
         >
           Race tips &amp; guides →

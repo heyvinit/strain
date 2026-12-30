@@ -21,7 +21,7 @@ export default async function ProfilePage() {
       <section>
         <div className="mb-6 flex items-center justify-between gap-3">
           <h1 className="text-[28px] leading-8 font-semibold tracking-tight">Your page</h1>
-          <ButtonLink href={`/${user.username}?from=dashboard`} variant="secondary" leadingIcon={RiEyeLine} className="h-10">View</ButtonLink>
+          <ButtonLink href={`/${user.username}?from=dashboard`} variant="secondary" leadingIcon={RiEyeLine} className="h-11">View</ButtonLink>
         </div>
         <PageEditor bio={user.bio ?? ''} clubName={user.club_name ?? ''} links={parseLinks(user.links)} />
         <ButtonLink href="/dashboard/passport/style" variant="secondary" trailingIcon={RiArrowRightLine} className="mt-2 h-12 w-full">Change passport style</ButtonLink>

@@ -7,21 +7,20 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen" style={{ background: '#F8F8F7' }}>
+    <div className="min-h-dvh bg-background-full">
       {/* Header */}
-      <div className="px-5 pt-10 pb-6 max-w-2xl mx-auto">
-        <Link href="/" className="inline-block mb-8">
+      <div className="px-5 pt-4 pb-6 max-w-2xl mx-auto">
+        <Link href="/" aria-label="myrace home" className="mb-6 inline-flex min-h-11 items-center">
           <img src="/myrace-logo.svg" alt="myrace.fyi" className="h-6 w-auto" />
         </Link>
-        <h1 className="text-3xl font-bold mb-1" style={{ color: '#111' }}>Terms of Service</h1>
-        <p className="text-sm" style={{ color: '#aaa' }}>Last updated: March 2026</p>
+        <h1 className="text-[34px] leading-10 font-semibold tracking-tight mb-1" style={{ color: '#111' }}>Terms of Service</h1>
+        <p className="text-sm" style={{ color: '#666' }}>Last updated: March 2026</p>
       </div>
 
       {/* Content */}
       <div className="px-5 pb-20 max-w-2xl mx-auto">
         <div
-          className="rounded-3xl p-6 flex flex-col gap-8"
-          style={{ background: 'white', border: '1px solid #F0F0EE' }}
+          className="flex flex-col gap-8 border-t border-separator-border pt-8"
         >
           <Section title="What myrace.fyi is">
             <p>
@@ -41,7 +40,7 @@ export default function TermsPage() {
                 'You must not attempt to access other users\' private data.',
               ].map(item => (
                 <li key={item} className="flex items-start gap-2 text-sm" style={{ color: '#444' }}>
-                  <span className="mt-1 shrink-0 w-1.5 h-1.5 rounded-full" style={{ background: '#FC4C02' }} />
+                  <span className="mt-1 shrink-0 w-1.5 h-1.5 rounded-full" style={{ background: '#B33400' }} />
                   {item}
                 </li>
               ))}
@@ -74,7 +73,7 @@ export default function TermsPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline underline-offset-2 font-medium"
-                style={{ color: '#FC4C02' }}
+                style={{ color: '#B33400' }}
               >
                 Strava&apos;s Terms of Service
               </a>
@@ -101,7 +100,7 @@ export default function TermsPage() {
           <Section title="Contact">
             <p>
               Questions about these terms? Email us at{' '}
-              <a href="mailto:hello@myrace.fyi" className="font-medium underline underline-offset-2" style={{ color: '#FC4C02' }}>
+              <a href="mailto:hello@myrace.fyi" className="font-medium underline underline-offset-2" style={{ color: '#B33400' }}>
                 hello@myrace.fyi
               </a>
             </p>
@@ -110,9 +109,9 @@ export default function TermsPage() {
 
         {/* Footer links */}
         <div className="flex items-center justify-center gap-4 mt-8">
-          <Link href="/privacy" className="text-sm" style={{ color: '#aaa' }}>Privacy Policy</Link>
+          <Link href="/privacy" className="inline-flex min-h-11 items-center text-sm" style={{ color: '#666' }}>Privacy Policy</Link>
           <span style={{ color: '#ddd' }}>·</span>
-          <Link href="/" className="text-sm" style={{ color: '#aaa' }}>Back to myrace.fyi</Link>
+          <Link href="/" className="inline-flex min-h-11 items-center text-sm" style={{ color: '#666' }}>Back to myrace.fyi</Link>
         </div>
       </div>
     </div>

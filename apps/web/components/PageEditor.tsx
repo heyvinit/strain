@@ -83,9 +83,9 @@ export default function PageEditor({ bio: initialBio, clubName: initialClub, lin
                 <Input aria-label={`Address of ${name}`} type="url" value={link.url} onChange={url => patch(link.id, { url })} isInvalid={invalid} errorMessage="Enter a web address, like instagram.com/you" placeholder="instagram.com/you" />
                 <Input aria-label={`Title of ${name}`} value={link.label} onChange={label => patch(link.id, { label })} maxLength={60} placeholder="Title, like Coaching" />
                 <div className="flex justify-end gap-1">
-                  <Button variant="secondary" iconOnly aria-label={`Move ${name} up`} leadingIcon={RiArrowUpSLine} disabled={index === 0} onClick={() => move(index, -1)} className="size-10" />
-                  <Button variant="secondary" iconOnly aria-label={`Move ${name} down`} leadingIcon={RiArrowDownSLine} disabled={index === links.length - 1} onClick={() => move(index, 1)} className="size-10" />
-                  <Button variant="secondary" iconOnly aria-label={`Remove ${name}`} leadingIcon={RiDeleteBinLine} onClick={() => setLinks(all => all.filter(l => l.id !== link.id))} className="size-10" />
+                  <Button variant="secondary" iconOnly aria-label={`Move ${name} up`} leadingIcon={RiArrowUpSLine} disabled={index === 0} onClick={() => move(index, -1)} className="size-11" />
+                  <Button variant="secondary" iconOnly aria-label={`Move ${name} down`} leadingIcon={RiArrowDownSLine} disabled={index === links.length - 1} onClick={() => move(index, 1)} className="size-11" />
+                  <Button variant="secondary" iconOnly aria-label={`Remove ${name}`} leadingIcon={RiDeleteBinLine} onClick={() => setLinks(all => all.filter(l => l.id !== link.id))} className="size-11" />
                 </div>
               </li>
             )

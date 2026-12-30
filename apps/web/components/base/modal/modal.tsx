@@ -54,11 +54,9 @@ import { cx, sortCx } from "@/utils/cx";
  * `AlertDialog` is the destructive-confirm preset: role="alertdialog", no
  * backdrop dismissal, focus starts on Cancel.
  *
- * Surface and motion follow Settings Modal: black/70 backdrop fading over
- * 300ms; the panel fades and sharpens from scale 0.85 and a 4px blur over
- * 300ms on the iOS sheet curve, and plays the same transition in reverse
- * before it unmounts. Reduced motion keeps the fade and drops the scale and
- * blur.
+ * Phones get a sheet that slides up from the bottom edge; from sm up it is a
+ * centred panel. Both use the iOS sheet curve over 300ms and play in reverse
+ * before unmounting. Reduced motion keeps only a fade.
  */
 
 type IconComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
@@ -66,7 +64,7 @@ type IconComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean
 export type ModalSize = "sm" | "md" | "lg" | "xl";
 
 const styles = sortCx({
-  overlay: "group/modal fixed inset-x-0 top-0 z-100 flex h-(--visual-viewport-height) items-center justify-center p-4 sm:p-6",
+  overlay: "group/modal fixed inset-x-0 top-0 z-100 flex h-(--visual-viewport-height) items-end justify-center sm:items-center sm:p-6",
   backdrop: [
     "absolute inset-0 bg-black/70",
     "transition-opacity duration-300 ease-out",
@@ -74,10 +72,12 @@ const styles = sortCx({
   ].join(" "),
   modal: [
     "relative flex max-h-full w-full flex-col outline-none",
-    "transform-gpu transition-[opacity,scale,filter] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
-    "data-[entering]:opacity-0 data-[exiting]:opacity-0",
-    "motion-safe:data-[entering]:scale-[0.85] motion-safe:data-[entering]:blur-[4px]",
-    "motion-safe:data-[exiting]:scale-[0.85] motion-safe:data-[exiting]:blur-[4px]",
+    "transform-gpu transition-[opacity,scale,translate] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
+    // A sheet that slides up from the bottom on phones, a centred panel from sm up.
+    "motion-reduce:data-[entering]:opacity-0 motion-reduce:data-[exiting]:opacity-0",
+    "motion-safe:max-sm:data-[entering]:translate-y-full motion-safe:max-sm:data-[exiting]:translate-y-full",
+    "sm:data-[entering]:opacity-0 sm:data-[exiting]:opacity-0",
+    "motion-safe:sm:data-[entering]:scale-95 motion-safe:sm:data-[exiting]:scale-95",
   ].join(" "),
   dialog: [
     // overflow-CLIP, not hidden: a hidden box is still programmatically
@@ -89,12 +89,13 @@ const styles = sortCx({
     // Settings Modal's surface: page white in light mode, and in dark mode a
     // ground darker than the inputs and menus it holds, so they keep an edge.
     "rounded-3xl border border-separator-border bg-background-full shadow-xs",
+    "max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]",
   ].join(" "),
   size: {
-    sm: "max-w-[400px]",
-    md: "max-w-[480px]",
-    lg: "max-w-[640px]",
-    xl: "max-w-[800px]",
+    sm: "sm:max-w-[400px]",
+    md: "sm:max-w-[480px]",
+    lg: "sm:max-w-[640px]",
+    xl: "sm:max-w-[800px]",
   },
   icon: {
     default: "bg-background-tertiary-default text-foreground-icon-secondary",

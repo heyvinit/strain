@@ -68,11 +68,11 @@ export function Field({
   placeholder?: string; type?: string; optional?: boolean
 }) {
   return (
-    <div>
-      <label className="flex items-center gap-1 text-xs font-semibold mb-1.5" style={{ color: '#666' }}>
+    <label className="block">
+      <span className="flex items-center gap-1 text-xs font-semibold mb-1.5" style={{ color: '#666' }}>
         {label}
         {optional && <span className="normal-case font-normal tracking-normal" style={{ color: '#666' }}>optional</span>}
-      </label>
+      </span>
       <input
         type={type}
         value={value}
@@ -81,7 +81,7 @@ export function Field({
         className="w-full rounded-2xl px-4 py-3 text-sm outline-none"
         style={{ background: '#F5F5F5', color: '#111', border: '1px solid #EBEBEB' }}
       />
-    </div>
+    </label>
   )
 }
 
@@ -97,6 +97,7 @@ export function SportPicker({ value, onChange }: { value: SportKey; onChange: (s
             key={s.key}
             type="button"
             onClick={() => onChange(s.key)}
+            aria-pressed={value === s.key}
             className="flex flex-col items-center gap-1 py-3 rounded-2xl text-xs font-semibold transition-all"
             style={{
               background: value === s.key ? '#111' : '#F5F5F5',
@@ -130,7 +131,8 @@ export function DistancePicker({ sport, value, customValue, onSelect, onCustom }
             key={d.value}
             type="button"
             onClick={() => onSelect(d.value)}
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold transition-all"
+            aria-pressed={value === d.value}
+            className="min-h-11 px-4 rounded-xl text-sm font-semibold transition-all"
             style={{
               background: value === d.value ? '#111' : '#F5F5F5',
               color: value === d.value ? 'white' : '#666',

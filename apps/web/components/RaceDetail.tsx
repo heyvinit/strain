@@ -38,7 +38,7 @@ export default function RaceDetail({ race, photos, backHref, backLabel, isPb, ow
 
   return (
     <div className="mx-auto max-w-[680px] px-5 pt-4 pb-16 text-text-primary">
-      <ButtonLink href={backHref} variant="secondary" leadingIcon={RiArrowLeftLine} className="mb-4 h-10">{backLabel}</ButtonLink>
+      <ButtonLink href={backHref} variant="secondary" leadingIcon={RiArrowLeftLine} className="mb-4 h-11">{backLabel}</ButtonLink>
 
       <article className="relative isolate flex min-h-[380px] flex-col justify-end overflow-hidden rounded-3xl bg-neutral-900 p-5 text-white sm:min-h-[440px] sm:p-7">
         <Image src={raceImage(race)} alt="" fill priority sizes="(max-width: 720px) 100vw, 680px" className="-z-20 object-cover object-[center_30%]" />

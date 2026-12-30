@@ -2,8 +2,9 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, Check, Loader2 } from 'lucide-react'
+import { Check, Loader2 } from 'lucide-react'
 import PassportCard from './PassportCard'
+import ScreenHeader from './ScreenHeader'
 import type { PassportStats } from './PassportCard'
 import type { DbUser } from '@/lib/supabase'
 import {
@@ -24,6 +25,8 @@ function TextureSwatch({ textureKey, selected, onSelect }: {
 
   return (
     <button
+      type="button"
+      aria-pressed={selected}
       onClick={onSelect}
       style={{
         flexShrink: 0,
@@ -39,8 +42,8 @@ function TextureSwatch({ textureKey, selected, onSelect }: {
     >
       <div
         style={{
-          width: 54,
-          height: 54,
+          width: 60,
+          height: 60,
           borderRadius: 18,
           backgroundColor: '#1c1c1c',
           backgroundImage: t.pattern || undefined,
@@ -59,7 +62,7 @@ function TextureSwatch({ textureKey, selected, onSelect }: {
           </div>
         )}
       </div>
-      <span style={{ fontSize: 10, fontWeight: selected ? 700 : 500, color: selected ? '#111' : '#666', transition: 'color 0.15s' }}>
+      <span style={{ fontSize: 12, fontWeight: selected ? 700 : 500, color: selected ? '#111' : '#666', transition: 'color 0.15s' }}>
         {t.name}
       </span>
     </button>
@@ -77,6 +80,8 @@ function ColorSwatch({ colorKey, selected, onSelect }: {
 
   return (
     <button
+      type="button"
+      aria-pressed={selected}
       onClick={onSelect}
       style={{
         flexShrink: 0,
@@ -92,8 +97,8 @@ function ColorSwatch({ colorKey, selected, onSelect }: {
     >
       <div
         style={{
-          width: 54,
-          height: 54,
+          width: 60,
+          height: 60,
           borderRadius: 18,
           backgroundImage: c.gradient,
           boxShadow: selected
@@ -112,7 +117,7 @@ function ColorSwatch({ colorKey, selected, onSelect }: {
           </div>
         )}
       </div>
-      <span style={{ fontSize: 10, fontWeight: selected ? 700 : 500, color: selected ? '#111' : '#666', transition: 'color 0.15s' }}>
+      <span style={{ fontSize: 12, fontWeight: selected ? 700 : 500, color: selected ? '#111' : '#666', transition: 'color 0.15s' }}>
         {c.name}
       </span>
     </button>
@@ -190,18 +195,8 @@ export default function PassportStylePicker({
   }
 
   return (
-    <div className="min-h-screen mx-auto max-w-[640px] px-5 pt-6 pb-10" >
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-8">
-        <button
-          onClick={() => router.back()}
-          className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
-          style={{ background: 'white', border: '1px solid #EBEBEB' }}
-        >
-          <ArrowLeft size={16} color="#111" />
-        </button>
-        <h1 className="text-xl font-semibold" style={{ color: '#111' }}>Passport style</h1>
-      </div>
+    <div className="mx-auto max-w-[640px] px-5 pt-2 pb-10">
+      <ScreenHeader title="Passport style" />
 
       {/* Live passport preview */}
       <div
@@ -264,7 +259,6 @@ export default function PassportStylePicker({
           100% { transform: scale(1);    opacity: 1; }
         }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .hide-scrollbar { scrollbar-width: none; }
       `}</style>
     </div>
   )

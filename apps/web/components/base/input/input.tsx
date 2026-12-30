@@ -141,7 +141,7 @@ const inputStyles = sortCx({
   ].join(" "),
 
   fieldSize: {
-    medium: "p-2",                // 8px all sides → h auto = 36
+    medium: "p-2 max-md:py-0",    // 8px all sides → 36; on phones the input itself is 44 tall
     small:  "h-8 px-1.5 py-2",    // 32 / 6 / 8
   },
 
@@ -155,7 +155,7 @@ const inputStyles = sortCx({
   leftSection: "flex flex-1 items-center gap-0.5 min-w-0",
 
   input: [
-    "min-w-0 flex-1 bg-transparent border-0 outline-none p-0 m-0",
+    "min-w-0 flex-1 bg-transparent border-0 outline-none p-0 m-0 max-md:min-h-11",
     "font-sans text-body-regular text-text-primary",
     "placeholder:text-text-tertiary",
     "focus:placeholder:text-text-primary",

@@ -39,15 +39,15 @@ const POSTS = [
 
 export default function BlogPage() {
   return (
-    <div className="min-h-screen px-5 pt-14 pb-16" style={{ background: '#FAFAF9' }}>
+    <div className="min-h-dvh bg-background-full px-5 pt-4 pb-16">
       <div className="max-w-lg mx-auto">
 
         <div className="mb-8">
-          <Link href="/dashboard" className="text-xs font-medium" style={{ color: '#FC4C02' }}>
+          <Link href="/" className="inline-flex min-h-11 items-center text-sm font-medium" style={{ color: '#B33400' }}>
             ← Back
           </Link>
-          <h1 className="text-3xl font-bold mt-3 mb-1" style={{ color: '#111' }}>Race tips &amp; guides</h1>
-          <p className="text-sm" style={{ color: '#888' }}>Resources for endurance athletes. Coming soon.</p>
+          <h1 className="text-[34px] leading-10 font-semibold tracking-tight mt-3 mb-1" style={{ color: '#111' }}>Race tips &amp; guides</h1>
+          <p className="text-sm" style={{ color: '#666' }}>Resources for endurance athletes. Coming soon.</p>
         </div>
 
         <div className="flex flex-col gap-3">
@@ -59,28 +59,28 @@ export default function BlogPage() {
             >
               <div className="flex items-center gap-2 mb-2">
                 <span
-                  className="text-[10px] font-bold tracking-widest uppercase px-2 py-0.5 rounded-full"
-                  style={{ background: '#FFF5F2', color: '#FC4C02' }}
+                  className="text-xs font-semibold px-2 py-0.5 rounded-full"
+                  style={{ background: '#FFF5F2', color: '#B33400' }}
                 >
                   {post.tag}
                 </span>
                 {post.coming && (
                   <span
-                    className="text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full"
-                    style={{ background: '#F5F5F5', color: '#bbb' }}
+                    className="text-xs font-medium px-2 py-0.5 rounded-full"
+                    style={{ background: '#F5F5F5', color: '#666' }}
                   >
                     Soon
                   </span>
                 )}
               </div>
-              <p className="font-bold text-base leading-snug mb-1" style={{ color: '#111' }}>{post.title}</p>
-              <p className="text-sm" style={{ color: '#888' }}>{post.subtitle}</p>
+              <p className="font-semibold text-base leading-snug mb-1" style={{ color: '#111' }}>{post.title}</p>
+              <p className="text-sm" style={{ color: '#666' }}>{post.subtitle}</p>
             </div>
           ))}
         </div>
 
-        <p className="text-center text-xs mt-8" style={{ color: '#ccc' }}>
-          More coming soon · <Link href="/dashboard" style={{ color: '#FC4C02' }}>Back to dashboard</Link>
+        <p className="text-center text-xs mt-8" style={{ color: '#666' }}>
+          More coming soon · <Link href="/" className="inline-flex min-h-11 items-center" style={{ color: '#B33400' }}>Back to myrace</Link>
         </p>
       </div>
     </div>

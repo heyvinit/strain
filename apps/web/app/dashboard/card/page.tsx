@@ -1,10 +1,12 @@
 'use client'
 
 import { useState, useRef, useEffect, useCallback } from 'react'
+import Link from 'next/link'
 import { useSearchParams, useRouter } from 'next/navigation'
-import { ArrowLeft, Download, Loader2, ChevronRight } from 'lucide-react'
+import { Download, Loader2, ChevronRight } from 'lucide-react'
 import RaceCard from '@/components/RaceCard'
 import Controls from '@/components/Controls'
+import ScreenHeader from '@/components/ScreenHeader'
 import type { RaceData, CardStyle } from '@/lib/types'
 import { Suspense } from 'react'
 
@@ -59,17 +61,8 @@ function RacePicker() {
   }, [])
 
   return (
-    <div className="mx-auto max-w-[640px] px-5 pt-6 pb-6">
-      <div className="flex items-center gap-3 mb-6">
-        <button
-          onClick={() => router.back()}
-          className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
-          style={{ background: 'white', border: '1px solid #EBEBEB' }}
-        >
-          <ArrowLeft size={16} color="#111" />
-        </button>
-        <h1 className="text-lg font-semibold" style={{ color: '#111' }}>Choose a race</h1>
-      </div>
+    <div className="mx-auto max-w-[640px] px-5 pt-2 pb-6">
+      <ScreenHeader title="Choose a race" backHref="/dashboard" />
 
       {loading ? (
         <div className="flex items-center justify-center py-24">
@@ -82,13 +75,13 @@ function RacePicker() {
             <p className="text-xs mb-4" style={{ color: '#666' }}>
               Add a race result to get started — paste a result link or enter your data manually.
             </p>
-            <a
+            <Link
               href="/dashboard/add"
               className="block text-center py-3 rounded-2xl text-sm font-semibold text-white"
               style={{ background: '#111' }}
             >
               Add a race →
-            </a>
+            </Link>
           </div>
 
           <div className="rounded-2xl px-4 py-3 flex items-center justify-center gap-2" style={{ background: '#F5F5F5', border: '1px dashed #EBEBEB' }}>
@@ -135,7 +128,6 @@ function RacePicker() {
 
 function CardPageInner() {
   const params = useSearchParams()
-  const router = useRouter()
   const raceId = params.get('raceId')
 
   const [raceData, setRaceData] = useState<RaceData | null>(null)
@@ -171,8 +163,23 @@ function CardPageInner() {
         backgroundColor: 'transparent',
         skipFonts: false,
       })
+      const fileName = `myrace-${raceData.raceName.replace(/[^a-z0-9]/gi, '-').toLowerCase().slice(0, 30)}.png`
+      // On a phone the share sheet is the way into Instagram, WhatsApp or Photos
+      if (matchMedia('(pointer: coarse)').matches) {
+        const file = new File([await (await fetch(dataUrl)).blob()], fileName, { type: 'image/png' })
+        if (navigator.canShare?.({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file] })
+            setDownloading(false)
+            return
+          } catch (err) {
+            // Closing the sheet is a choice; anything else falls back to a download
+            if ((err as Error).name === 'AbortError') { setDownloading(false); return }
+          }
+        }
+      }
       const link = document.createElement('a')
-      link.download = `myrace-${raceData.raceName.replace(/[^a-z0-9]/gi, '-').toLowerCase().slice(0, 30)}.png`
+      link.download = fileName
       link.href = dataUrl
       document.body.appendChild(link)
       link.click()
@@ -194,20 +201,8 @@ function CardPageInner() {
   }
 
   return (
-    <div className="mx-auto max-w-[640px] px-5 pt-6 pb-6">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
-        <button
-          onClick={() => router.back()}
-          className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
-          style={{ background: 'white', border: '1px solid #EBEBEB' }}
-        >
-          <ArrowLeft size={16} color="#111" />
-        </button>
-        <h1 className="text-lg font-semibold truncate" style={{ color: '#111' }}>
-          {raceData ? raceData.raceName : 'Stat Card'}
-        </h1>
-      </div>
+    <div className="mx-auto max-w-[640px] px-5 pt-2 pb-6">
+      <ScreenHeader title={raceData ? raceData.raceName : 'Story card'} />
 
       {loading && (
         <div className="flex items-center justify-center py-24">
@@ -249,13 +244,13 @@ function CardPageInner() {
                     cardBg: bg,
                     textColor: bg === 'blur' ? '#111111' : s.textColor === '#111111' ? '#ffffff' : s.textColor,
                   }))}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
+                  className="min-h-10 px-3 rounded-lg text-xs font-semibold transition-all"
                   style={{
                     background: cardStyle.cardBg === bg ? '#111' : 'transparent',
                     color: cardStyle.cardBg === bg ? 'white' : '#666',
                   }}
                 >
-                  {bg === 'transparent' ? '⊞' : bg.charAt(0).toUpperCase() + bg.slice(1)}
+                  {bg === 'transparent' ? 'None' : bg.charAt(0).toUpperCase() + bg.slice(1)}
                 </button>
               ))}
             </div>
@@ -277,7 +272,7 @@ function CardPageInner() {
           >
             {downloading
               ? <><Loader2 size={16} className="animate-spin" /> Exporting...</>
-              : <><Download size={15} /> Download PNG</>
+              : <><Download size={15} /> Save image</>
             }
           </button>
         </div>

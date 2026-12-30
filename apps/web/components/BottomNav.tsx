@@ -17,7 +17,7 @@ export default function BottomNav() {
   const pathname = usePathname()
 
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pointer-events-none">
+    <nav aria-label="Main" className="tab-bar fixed inset-x-0 bottom-0 z-50 flex justify-center px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pointer-events-none">
       <ul className="pointer-events-auto flex gap-1 rounded-3xl bg-neutral-950 p-1.5 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.5)]">
         {NAV.map(({ href, icon: Icon, label, match }) => {
           const active = match(pathname)
@@ -26,7 +26,7 @@ export default function BottomNav() {
               <Link
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={cx('relative flex h-12 w-[68px] flex-col items-center justify-center gap-0.5 rounded-[18px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white', active ? 'text-neutral-950' : 'text-white/70 hover:text-white')}
+                className={cx('relative flex h-12 w-[clamp(60px,19vw,76px)] flex-col select-none items-center justify-center gap-0.5 rounded-[18px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white', active ? 'text-neutral-950' : 'text-white/70 hover:text-white')}
               >
                 {active && <motion.span layoutId="nav-active" transition={{ type: 'spring', stiffness: 420, damping: 34 }} className="absolute inset-0 rounded-[18px] bg-white" />}
                 <Icon className="relative size-5" aria-hidden />

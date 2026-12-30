@@ -25,7 +25,7 @@ export default function RaceAdded({ added, onAgain }: { added: Added; onAgain: (
   const logo = race && raceLogo(race)
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-[400px] flex-col items-center justify-center px-5 pt-6 pb-32 text-center">
+    <div className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-[400px] flex-col items-center justify-center px-5 py-6 text-center">
       <CheckCircle2 size={44} color="#B33400" aria-hidden />
       <h1 ref={heading} tabIndex={-1} className="mt-4 text-xl font-semibold text-[#111] outline-none">
         {added.count > 1 ? `${added.count} races added` : 'Race added'}
