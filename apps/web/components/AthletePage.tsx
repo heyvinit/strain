@@ -56,7 +56,7 @@ export default function AthletePage({ user, races, qrSvg, basePath, backHref, ph
         <section className={cx('flex flex-col gap-6', !phone && 'lg:sticky lg:top-10 lg:self-start')}>
           <div className={cx('flex items-center gap-4', !phone && 'lg:flex-col lg:items-start')}>
             {user.avatar_url
-              ? <img src={user.avatar_url} alt="" className="size-20 shrink-0 rounded-3xl object-cover lg:size-24" />
+              ? <img src={user.avatar_url} alt="" referrerPolicy="no-referrer" className="size-20 shrink-0 rounded-3xl object-cover lg:size-24" />
               : <span aria-hidden className="grid size-20 shrink-0 place-items-center rounded-3xl bg-background-secondary-default text-[32px] font-semibold lg:size-24">{name[0]?.toUpperCase()}</span>}
             <div className="min-w-0">
               <h1 className="text-[28px] leading-8 font-semibold tracking-tight text-balance break-words lg:text-[34px] lg:leading-10">{name}</h1>

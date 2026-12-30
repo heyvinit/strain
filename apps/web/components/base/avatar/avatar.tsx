@@ -72,6 +72,7 @@ export function Avatar({
           alt={alt ?? ""}
           loading="lazy"
           decoding="async"
+          referrerPolicy="no-referrer"
           className="size-full object-cover"
         />
       ) : (

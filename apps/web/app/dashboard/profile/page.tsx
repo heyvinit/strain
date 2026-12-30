@@ -5,6 +5,7 @@ import { ButtonLink } from '@/components/base/buttons/button'
 import PageEditor from '@/components/PageEditor'
 import ProfileSettings from '@/components/ProfileSettings'
 import { parseLinks } from '@/lib/links'
+import { isOwner } from '@/lib/stats'
 import { supabaseAdmin } from '@/lib/supabase'
 import type { DbUser } from '@/lib/supabase'
 
@@ -25,6 +26,7 @@ export default async function ProfilePage() {
         </div>
         <PageEditor bio={user.bio ?? ''} clubName={user.club_name ?? ''} links={parseLinks(user.links)} />
         <ButtonLink href="/dashboard/passport/style" variant="secondary" trailingIcon={RiArrowRightLine} className="mt-2 h-12 w-full">Change passport style</ButtonLink>
+        {isOwner(user.id) && <ButtonLink href="/dashboard/stats" variant="secondary" trailingIcon={RiArrowRightLine} className="mt-2 h-12 w-full">Myrace stats</ButtonLink>}
       </section>
       <section>
         <h2 className="mb-6 text-[20px] leading-8 font-semibold tracking-tight">Account</h2>

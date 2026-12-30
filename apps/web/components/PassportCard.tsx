@@ -90,7 +90,7 @@ export default function PassportCard({ user, stats, username, theme: themeProp }
         </div>
 
         <div className="flex items-center gap-3 px-5">
-          {user.avatar_url && <img src={user.avatar_url} alt="" className="size-11 rounded-xl object-cover" />}
+          {user.avatar_url && <img src={user.avatar_url} alt="" referrerPolicy="no-referrer" className="size-11 rounded-xl object-cover" />}
           <div className="min-w-0">
             <p className="truncate text-[20px] leading-6 font-semibold tracking-tight">{user.name ?? username}</p>
             <p className="truncate text-body-regular text-white/60">@{username}</p>

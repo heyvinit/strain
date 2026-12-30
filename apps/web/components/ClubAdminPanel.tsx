@@ -41,7 +41,7 @@ export default function ClubAdminPanel({ slug, pending }: { slug: string; pendin
           {i > 0 && <div style={{ height: 1, background: '#F0F0EE', marginLeft: 20 }} />}
           <div className="flex items-center gap-3 px-5 py-3.5">
             {p.user.avatar_url ? (
-              <img src={p.user.avatar_url} alt={p.user.name ?? ''} className="w-9 h-9 rounded-2xl object-cover shrink-0" />
+              <img referrerPolicy="no-referrer" src={p.user.avatar_url} alt={p.user.name ?? ''} className="w-9 h-9 rounded-2xl object-cover shrink-0" />
             ) : (
               <div className="w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 text-white text-sm font-bold" style={{ background: '#FC4C02' }}>
                 {(p.user.name ?? p.user.username)[0]?.toUpperCase()}

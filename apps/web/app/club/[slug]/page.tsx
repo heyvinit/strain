@@ -123,7 +123,7 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
               className="flex items-center gap-3 px-5 py-3.5 active:bg-gray-50 transition-colors"
             >
               {m.user.avatar_url ? (
-                <img src={m.user.avatar_url} alt={m.user.name ?? ''} className="w-9 h-9 rounded-2xl object-cover shrink-0" />
+                <img referrerPolicy="no-referrer" src={m.user.avatar_url} alt={m.user.name ?? ''} className="w-9 h-9 rounded-2xl object-cover shrink-0" />
               ) : (
                 <div className="w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 text-white text-sm font-semibold" style={{ background: '#FC4C02' }}>
                   {(m.user.name ?? m.user.username)[0]?.toUpperCase()}

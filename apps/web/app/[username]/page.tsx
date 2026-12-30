@@ -49,7 +49,7 @@ export default async function PublicAthletePage({ params, searchParams }: {
       races={races ?? []}
       qrSvg={qrSvg}
       basePath={`/${username}`}
-      backHref={from === 'dashboard' ? '/dashboard' : undefined}
+      backHref={from === 'dashboard' ? '/dashboard' : from === 'stats' ? '/dashboard/stats' : undefined}
     />
   )
 }
