@@ -53,7 +53,7 @@ export interface DbRunClubMember {
   joined_at: string
 }
 
-export type SportType = 'running' | 'hyrox' | 'triathlon' | 'swimming' | 'ocr' | 'cycling' | 'other'
+export type SportType = 'running' | 'hyrox' | 'hybrid' | 'triathlon' | 'swimming' | 'ocr' | 'cycling' | 'other'
 
 export interface DbRacePhoto {
   id: string

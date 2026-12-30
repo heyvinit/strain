@@ -45,7 +45,7 @@ export function distanceMeters(distance: string): number {
 }
 
 export const SPORT_LABELS: Record<SportType, string> = {
-  running: 'Running', hyrox: 'Hyrox', triathlon: 'Triathlon', swimming: 'Swimming', ocr: 'OCR', cycling: 'Cycling', other: 'Other',
+  running: 'Running', hyrox: 'Hyrox', hybrid: 'Hybrid race', triathlon: 'Triathlon', swimming: 'Swimming', ocr: 'OCR', cycling: 'Cycling', other: 'Other',
 }
 
 export function distanceLabel(race: Pick<DbUserRace, 'sport' | 'distance'>): string {
@@ -179,6 +179,8 @@ const numbered = (sport: string, numbers: number[]) => numbers.map(n => `/race-f
 const FALLBACKS: Partial<Record<SportType, string[]>> = {
   running: numbered('running', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
   hyrox: numbered('hyrox', [1, 2, 3, 4, 5, 6]),
+  // The gym photos without Hyrox's own signs in them
+  hybrid: numbered('hyrox', [3, 4, 5]),
   cycling: numbered('cycling', [1, 2, 3, 4, 5, 6]),
   triathlon: numbered('triathlon', [1, 2, 3, 4, 5, 6]),
   // The open-water photos from the triathlon set

@@ -11,7 +11,9 @@ import type { RaceData } from '../types'
 
 const TIME = /(?<![\d:])(\d{1,2}:[0-5]\d:[0-5]\d)(?![\d:])/
 const SHORT_TIME = /(?<![\d:])([0-5]?\d:[0-5]\d)(?![\d:])/
-const RACE_WORD = /marathon|\brun\b|\brace\b|triathlon|duathlon|hyrox|ironman|\bultra\b|\btrail\b|\b\d{1,3}\s?k(m)?\b|\b20\d\d\b/i
+export const RACE_WORD = /marathon|\brun\b|\brace\b|triathlon|duathlon|hyrox|ironman|\bultra\b|\btrail\b|\b\d{1,3}\s?k(m)?\b|\b20\d\d\b/i
+/** Fitness races in the style of Hyrox that aren't Hyrox. */
+export const HYBRID_RACE = /yoddha\s?race|\bdeka\s?(?:fit|mile|strong|ultra)\b|\bathx\b|\bturf games\b|\bhybrid (?:race|games|fitness|challenge|championship)|\b(?:fitness|functional) rac(?:e|ing)\b/i
 const NOT_A_NAME = /\b(result|detail|certificate|share|search|event|home|back|skip|video|live|feed|lookup|filter|menu|split|analysis|dashboard|leaderboard|gallery|download|login|sign|official|time|rank|about|contact|finish|member|team|cookie|privacy|overall|gender|male|female|division|category|timing|content|photo|track|tracking|participant|results|details|photos|events|splits)\b/i
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
@@ -78,8 +80,12 @@ const tidyName = (s: string) =>
   s.replace(/\s*\([A-Z]{2,3}\)\s*$/, '').replace(/^([^,]+),\s*([^,]+)$/, '$2 $1').trim()
 
 export function parseText(rawLines: string[], url: string, headings: string[] = []): RaceData | null {
-  const lines = rawLines
-    .flatMap(l => l.split(/[\n\t]/))
+  const lines = rawLines.join('\n')
+    // "1h 18m 4s", also when each part sits on its own line, and "37:40.92"
+    .replace(/(?<![\d:.])(\d{1,2})\s*(?:h|hrs?|hours?)\s*:?\s*(\d{1,2})\s*(?:m|mins?|minutes?)\s*:?\s*(\d{1,2})\s*(?:s|secs?|seconds?)\b/gi,
+      (_, h, m, s) => `${h}:${m.padStart(2, '0')}:${s.padStart(2, '0')}`)
+    .replace(/(?<![\d:])([1-5]\d):([0-5]\d)[.,]\d{1,3}\b/g, '0:$1:$2')
+    .split(/[\n\t]/)
     .map(l => l.replace(/\s+/g, ' ').trim())
     .filter(Boolean)
 
@@ -126,6 +132,11 @@ export function parseText(rawLines: string[], url: string, headings: string[] = 
   }
   const gunTime = findGunTime()
   netTime ||= gunTime
+  if (!netTime) {
+    // Under an hour: "Finish time 45:12"
+    const short = valueOf(/\b(chip|net|official|finish(er|ing)?|overall|total|race)\s*time\b/i, /(?<![\d:])([1-5]\d:[0-5]\d)(?![\d:])/, notFinish)?.value
+    if (short) netTime = `0:${short}`
+  }
   if (!netTime) return null
 
   const rankOf = (label: RegExp) => {
@@ -155,6 +166,7 @@ export function parseText(rawLines: string[], url: string, headings: string[] = 
 
   // Triathlon has to be the race itself: timing companies also mention it in their own footer
   const sport = /hyrox|roxfit/i.test(hay) ? 'hyrox'
+    : HYBRID_RACE.test([url, ...headings, raceName].join(' ')) ? 'hybrid'
     : /triathlon|ironman/i.test([url, ...headings, raceName].join(' ')) ? 'triathlon' : undefined
 
   const withBib = lines.slice(0, 40).map(l => l.match(/^(\p{L}[\p{L}\s.'’-]{3,45}?)\s*#\s?(\d{1,7})$/u)).find(m => m && looksLikeName(m[1]))
@@ -163,7 +175,7 @@ export function parseText(rawLines: string[], url: string, headings: string[] = 
     [...lines.slice(0, 40), ...nameHeadings.flatMap(h => h.split(/\s+[-–—|]\s+|:\s/))].find(looksLikeName) ?? ''))
 
   // A time with nobody attached to it is a leaderboard, a clock or an advert
-  const bibNumber = valueOf(/^bib\s*(?:number|no\.?|#)?\s*[:#]?/i, /^\D{0,3}([A-Z]{0,3}\d{1,7})$/i)?.value ?? withBib?.[2] ?? ''
+  const bibNumber = valueOf(/^bib\s*(?:number|no\.?|#)?\s*[:#]?/i, /^[^\da-z]{0,3}([A-Z]{0,3}\d{1,7})$/i)?.value ?? withBib?.[2] ?? ''
   if (!runnerName && !bibNumber) return null
 
   let distance = valueOf(/^(distance|race distance|course|event|race category)\b\s*:?/i, /^(.*(?:\d\s*(?:k|km|kms|mi|miles?)\b|marathon).*)$/i)?.value ?? ''
@@ -190,6 +202,10 @@ export function parseText(rawLines: string[], url: string, headings: string[] = 
     const year = raceName.match(/\b20\d\d\b/)?.[0] ?? ''
     const place = raceName.replace(/hyrox|\b20\d\d\b|singles|doubles|\bpro\b|relay|for every body/gi, ' ').replace(/\s+/g, ' ').replace(/^[\s-]+|[\s-]+$/g, '')
     raceName = place ? `Hyrox ${place} ${year}`.trim() : ''
+  }
+
+  if (sport === 'hybrid') {
+    distance = `${headings.join(' ')} ${lines.slice(0, 60).join(' ')}`.match(/\b(relay|doubles)\b/i)?.[0].toLowerCase().replace(/^./, c => c.toUpperCase()) ?? 'Singles'
   }
 
   const dateLine = lines.find(l => l.length <= 60 && toIsoDate(l) && !/©|updated|copyright|birth/i.test(l)) ?? ''

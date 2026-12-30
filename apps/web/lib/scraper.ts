@@ -8,9 +8,11 @@ import { parseIfinish } from './parsers/ifinish'
 import { parseSportstiming } from './parsers/sportstiming'
 
 import { isLeaderboard, parseGeneric } from './parsers/generic'
+import { parseJson } from './parsers/json'
+import { parseYoddha } from './parsers/yoddha'
 import { parseNyrr } from './parsers/nyrr'
 import { htmlToLines, parseText, toIsoDate } from './parsers/text'
-import { parseLeaderboard } from './parsers/leaderboard'
+import { nameKey, parseLeaderboard } from './parsers/leaderboard'
 import { assertPublicUrl } from './public-url'
 
 // ─── Field cleaners ───────────────────────────────────────────────────────────
@@ -69,6 +71,7 @@ type Platform =
   | 'ifinish'
   | 'sportstiming'
   | 'nyrr'
+  | 'yoddha'
   | 'runsignup'
   | 'chronotrack'
   | 'generic'
@@ -80,7 +83,7 @@ const STATIC_PLATFORMS: Platform[] = ['webscorer', 'athlinks']
 const JS_PLATFORMS: Platform[] = ['ifinish', 'raceresult', 'runsignup', 'chronotrack']
 
 // Platforms handled via direct API calls (no HTML fetching needed)
-const API_PLATFORMS: Platform[] = ['nyrr', 'sportstiming']
+const API_PLATFORMS: Platform[] = ['nyrr', 'sportstiming', 'yoddha']
 
 function detectPlatform(hostname: string): Platform {
   if (hostname.includes('webscorer.com')) return 'webscorer'
@@ -89,6 +92,7 @@ function detectPlatform(hostname: string): Platform {
   if (hostname.includes('ifinish.in')) return 'ifinish'
   if (hostname.includes('sportstimingsolutions.in')) return 'sportstiming'
   if (hostname.includes('nyrr.org')) return 'nyrr'
+  if (hostname.includes('theyoddharace.com')) return 'yoddha'
   if (hostname.includes('runsignup.com')) return 'runsignup'
   if (hostname.includes('chronotrack.com') || hostname.includes('haku.co')) return 'chronotrack'
   return 'generic'
@@ -134,15 +138,24 @@ async function launchBrowser() {
   }
 }
 
-interface RenderedPage { html: string; text: string }
+interface RenderedPage { html: string; text: string; json: unknown[] }
 
 /** `ready` matches the text that shows the page has loaded: a finish time, unless told otherwise. */
-async function fetchWithPuppeteer(url: string, ready = '\\d{1,2}:\\d{2}:\\d{2}', wait = 15000): Promise<RenderedPage> {
+async function fetchWithPuppeteer(url: string, ready = '\\d{1,2}:\\d{2}:\\d{2}|\\d{2}:\\d{2}\\.\\d', wait = 15000): Promise<RenderedPage> {
   const browser = await launchBrowser()
   try {
     const page = await browser.newPage()
     await page.setUserAgent(HEADERS['User-Agent'])
     await page.setViewport({ width: 390, height: 844 })
+
+    // The data the page loads for itself, in case its text can't be followed
+    const json: unknown[] = []
+    page.on('response', async res => {
+      if (json.length >= 20 || !['xhr', 'fetch'].includes(res.request().resourceType())) return
+      if (!/json/.test(res.headers()['content-type'] ?? '')) return
+      const body = await res.text().catch(() => '')
+      if (body.length < 1_000_000) try { json.push(JSON.parse(body)) } catch { /* not JSON after all */ }
+    })
 
     // Only the text matters, and nothing on the page may reach a private address.
     await page.setRequestInterception(true)
@@ -162,7 +175,7 @@ async function fetchWithPuppeteer(url: string, ready = '\\d{1,2}:\\d{2}:\\d{2}',
       .waitForFunction((re: string) => new RegExp(re).test(document.body?.innerText ?? ''), { timeout: wait }, ready)
       .catch(() => {})
     await new Promise(r => setTimeout(r, 800))
-    return { html: await page.content(), text: await page.evaluate(() => document.body?.innerText ?? '') }
+    return { html: await page.content(), text: await page.evaluate(() => document.body?.innerText ?? ''), json }
   } finally {
     await browser.close()
   }
@@ -185,7 +198,7 @@ function looksLikeJsShell(html: string): boolean {
 async function fetchHtml(
   url: string,
   platform: Platform
-): Promise<{ html: string; text?: string; usedPuppeteer: boolean }> {
+): Promise<{ html: string; text?: string; json?: unknown[]; usedPuppeteer: boolean }> {
   // Known JS platforms: skip Axios entirely, go straight to Puppeteer
   if (JS_PLATFORMS.includes(platform)) {
     console.log(`[scraper] Known JS platform (${platform}), using Puppeteer directly`)
@@ -235,7 +248,7 @@ function axiosError(err: unknown): Error {
 
 // ─── Reading ──────────────────────────────────────────────────────────────────
 
-async function readPage(html: string, text: string | undefined, url: string, platform: Platform, athlete: string): Promise<ScrapeResult> {
+async function readPage(html: string, text: string | undefined, url: string, platform: Platform, athlete: string, json: unknown[] = []): Promise<ScrapeResult> {
   const $ = cheerio.load(html)
 
   let result: ScrapeResult | null = null
@@ -257,7 +270,13 @@ async function readPage(html: string, text: string | undefined, url: string, pla
     ...$('h1, h2').map((_, el) => $(el).text()).get().slice(0, 6),
   ].map(h => (h ?? '').replace(/\s+/g, ' ').trim()).filter(Boolean)
   const data = parseText(text ? text.split('\n') : htmlToLines($), url, headings)
-  if (data) return { success: true, data }
+  const loaded = parseJson(json, url, athlete)
+  if (data) {
+    // Same result in the page's own data: it often has the race's name and date when the page doesn't
+    const same = loaded && nameKey(loaded.runnerName) === nameKey(data.runnerName) ? loaded : null
+    return { success: true, data: { ...data, raceName: data.raceName || same?.raceName || '', raceDate: data.raceDate || same?.raceDate || '' } }
+  }
+  if (loaded) return { success: true, data: loaded }
 
   // Labels didn't match: last resort is the AI reader
   return parseGeneric($, url, html)
@@ -322,6 +341,7 @@ export async function scrapeRaceResult(url: string, athlete = ''): Promise<Scrap
     let result: ScrapeResult
     if (platform === 'nyrr') result = await parseNyrr(normalizedUrl)
     else if (platform === 'sportstiming') result = await parseSportstiming(normalizedUrl)
+    else if (platform === 'yoddha') result = await parseYoddha(normalizedUrl)
     else result = { success: false, error: 'Unknown API platform.' }
     if (result.success && result.data) result.data = cleanRaceData(result.data)
     return result
@@ -335,12 +355,14 @@ export async function scrapeRaceResult(url: string, athlete = ''): Promise<Scrap
 
   let html: string
   let text: string | undefined
+  let json: unknown[] | undefined
   let usedPuppeteer = false
 
   try {
     const fetched = await fetchHtml(normalizedUrl, platform)
     html = fetched.html
     text = fetched.text
+    json = fetched.json
     usedPuppeteer = fetched.usedPuppeteer
   } catch (err: unknown) {
     return { success: false, error: err instanceof Error ? err.message : 'Failed to fetch the page.' }
@@ -348,13 +370,13 @@ export async function scrapeRaceResult(url: string, athlete = ''): Promise<Scrap
 
   console.log(`[scraper] platform=${platform} puppeteer=${usedPuppeteer} html=${html.length}`)
 
-  let result = await readPage(html, text, normalizedUrl, platform, athlete)
+  let result = await readPage(html, text, normalizedUrl, platform, athlete, json)
 
   // The plain page held no result, or only part of one: open it in a browser and read it again.
   if (!usedPuppeteer && (!result.success || (platform === 'generic' && !result.data?.bibNumber))) {
     try {
       const page = await fetchWithPuppeteer(normalizedUrl)
-      const second = await readPage(page.html, page.text, normalizedUrl, platform, athlete)
+      const second = await readPage(page.html, page.text, normalizedUrl, platform, athlete, page.json)
       if (second.success) result = second
     } catch (err) {
       console.error('[scraper] browser retry failed', err)
@@ -367,7 +389,6 @@ export async function scrapeRaceResult(url: string, athlete = ''): Promise<Scrap
       isLeaderboardPage: true,
       error:
         "This link shows the full race leaderboard, not your individual result. Please find your specific result — search for your name or BIB number on the race website — then paste that individual link here.",
-      hint: 'Tip: Look for a "Search" or "Find my result" option on the race results page.',
     }
   }
 

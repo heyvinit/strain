@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache'
 import { auth } from '@/auth'
 import { supabaseAdmin } from '@/lib/supabase'
 import { recalcPBs } from '@/lib/pb'
-import { distanceMeters } from '@/lib/races'
+import { distanceMeters, SPORT_LABELS } from '@/lib/races'
 
 // Parse "January 15, 2025" or "2025-01-15" into ISO date string
 function parseDate(raw: string): string | null {
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
       category_position: categoryPosition || null,
       category: category || null,
       timing_platform: platform || null,
-      sport: ['running','hyrox','triathlon','swimming','ocr','cycling','other'].includes(sport) ? sport : 'running',
+      sport: Object.hasOwn(SPORT_LABELS, String(sport)) ? sport : 'running',
       result_url: result_url || null,
       city: city || null,
       country: country || null,

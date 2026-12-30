@@ -5,7 +5,7 @@ import { distanceFrom, toIsoDate } from './text'
 const TIME = /^\d{1,2}:[0-5]\d:[0-5]\d$/
 
 /** Name parts in any order: "MEHTA Aarav" and "Aarav Mehta" are the same person. */
-const nameKey = (s: string) =>
+export const nameKey = (s: string) =>
   s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/\p{L}+/gu)?.sort().join(' ') ?? ''
 
 /**

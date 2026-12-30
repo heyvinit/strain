@@ -56,7 +56,7 @@ export async function parseSportstiming(url: string): Promise<ScrapeResult> {
     eventId = String(decoded.e_id || decoded.eventId || '')
     bibNo = String(decoded.bibNo || decoded.bib_no || decoded.bib || '')
     raceName = decoded.e_name || decoded.eventName || ''
-    if (!eventId || !bibNo) return { success: false, error: 'Could not parse event ID or bib from URL.' }
+    if (!eventId || !bibNo) return { success: false, error: 'No bib in this link', hint: 'This link opens the whole event. Search your bib there, then copy the link from your own result.' }
   } catch {
     return { success: false, error: 'Invalid Sports Timing Solutions URL format.' }
   }

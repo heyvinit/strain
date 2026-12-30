@@ -1,6 +1,6 @@
 import * as cheerio from 'cheerio'
 import type { SportType } from '../supabase'
-import { htmlToLines, toIsoDate } from './text'
+import { HYBRID_RACE, htmlToLines, toIsoDate } from './text'
 
 export interface EventDetails {
   name: string
@@ -34,6 +34,7 @@ const str = (v: unknown): string =>
 
 function sportOf(text: string): SportType {
   if (/hyrox/i.test(text)) return 'hyrox'
+  if (HYBRID_RACE.test(text)) return 'hybrid'
   if (/\bswim(ming|athon)?\b|open[ -]water/i.test(text) && !/triathlon|aquathlon/i.test(text)) return 'swimming'
   if (/triathlon|ironman|duathlon|70\.3/i.test(text)) return 'triathlon'
   if (/spartan|obstacle|tough mudder|\bocr\b/i.test(text)) return 'ocr'
@@ -49,6 +50,7 @@ function countryName(raw: string): string {
 
 function categoriesOf(sport: SportType, name: string, text: string): EventDetails['categories'] {
   if (sport === 'hyrox') return ['Singles', 'Doubles', 'Pro', 'Relay'].map(v => ({ label: v, value: v }))
+  if (sport === 'hybrid') return ['Singles', 'Doubles', 'Relay'].map(v => ({ label: v, value: v }))
   if (sport === 'triathlon') {
     return [
       { label: '70.3', value: 'Ironman 70.3', re: /70\.3/ },

@@ -2,61 +2,9 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { SPORT_DISTANCES, SPORTS } from '@/components/RaceFields'
+import type { SportKey } from '@/components/RaceFields'
 import { Trash2, Loader2, Pencil, ArrowLeft } from 'lucide-react'
-
-// ─── Shared sport/distance config ─────────────────────────────────────────────
-
-const SPORTS = [
-  { key: 'running',   label: 'Running',   icon: '🏃' },
-  { key: 'hyrox',     label: 'Hyrox',     icon: '🏋️' },
-  { key: 'triathlon', label: 'Triathlon', icon: '🏁' },
-  { key: 'swimming',  label: 'Swimming',  icon: '🏊' },
-  { key: 'ocr',       label: 'OCR',       icon: '💪' },
-  { key: 'cycling',   label: 'Cycling',   icon: '🚴' },
-  { key: 'other',     label: 'Other',     icon: '🏅' },
-] as const
-
-type SportKey = typeof SPORTS[number]['key']
-
-const SPORT_DISTANCES: Record<SportKey, { label: string; value: string }[]> = {
-  running:   [
-    { label: 'Marathon', value: 'Marathon (42.2km)' },
-    { label: 'Half', value: 'Half Marathon (21.1km)' },
-    { label: '10K', value: '10K' },
-    { label: '5K', value: '5K' },
-    { label: 'Other', value: 'Other' },
-  ],
-  hyrox:     [
-    { label: 'Singles', value: 'Singles' },
-    { label: 'Doubles', value: 'Doubles' },
-    { label: 'Pro', value: 'Pro' },
-    { label: 'Relay', value: 'Relay' },
-    { label: 'Other', value: 'Other' },
-  ],
-  triathlon: [
-    { label: 'Full / Ironman', value: 'Full Ironman (140.6mi)' },
-    { label: '70.3 / Half', value: 'Ironman 70.3' },
-    { label: 'Olympic', value: 'Olympic Distance' },
-    { label: 'Sprint', value: 'Sprint' },
-    { label: 'Other', value: 'Other' },
-  ],
-  swimming: [
-    { label: '2K', value: '2K' }, { label: '5K', value: '5K' },
-    { label: '10K', value: '10K' }, { label: '20K', value: '20K' },
-    { label: 'Other', value: 'Other' },
-  ],
-  ocr:       [
-    { label: '3K', value: '3K' }, { label: '5K', value: '5K' },
-    { label: '8-10K', value: '8-10K' }, { label: '12-15K', value: '12-15K' },
-    { label: '20K+', value: '20K+' }, { label: 'Other', value: 'Other' },
-  ],
-  cycling:   [
-    { label: '50K', value: '50K' }, { label: '100K', value: '100K' },
-    { label: 'Gran Fondo', value: 'Gran Fondo' }, { label: 'Century', value: 'Century (160km)' },
-    { label: 'Other', value: 'Other' },
-  ],
-  other:     [{ label: 'Other', value: 'Other' }],
-}
 
 // ─── Sub-components ────────────────────────────────────────────────────────────
 
@@ -239,7 +187,7 @@ export default function RaceActions({ raceId, status, race }: RaceActionsProps) 
           {/* Distance picker */}
           <div>
             <label className="text-xs font-semibold block mb-1.5" style={{ color: '#666' }}>
-              {editSport === 'hyrox' ? 'Format' : editSport === 'triathlon' ? 'Distance / Format' : 'Distance'}
+              {editSport === 'hyrox' || editSport === 'hybrid' ? 'Format' : editSport === 'triathlon' ? 'Distance / Format' : 'Distance'}
             </label>
             <div className="flex flex-wrap gap-2 mb-2">
               {distanceOptions.map(d => (

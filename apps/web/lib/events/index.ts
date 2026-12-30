@@ -57,7 +57,7 @@ export function suggestedEvents(now = new Date()): RaceEvent[] {
   return SUGGESTED.flatMap(id => EVENTS.filter(e => e.id === id)).map(e => current(e, now)).filter(e => e.date).slice(0, 4)
 }
 
-const SHARED_SITES = /(^|\.)(hyrox\.com|ironman\.com|oceanmanswim\.com)$/
+const SHARED_SITES = /(^|\.)(hyrox\.com|ironman\.com|oceanmanswim\.com|theyoddharace\.com)$/
 
 /** The race a pasted link belongs to, if it is one we know. */
 export function eventByUrl(raw: string, now = new Date()): RaceEvent | null {
@@ -78,7 +78,7 @@ const LOGOS = new Map(EVENTS.map(e => [nameKey(e.name), e.logo]))
 /** The race's own logo, matched by name so races typed by hand get one too. */
 export function raceLogo(race: Pick<DbUserRace, 'race_name' | 'sport'>): string | undefined {
   return LOGOS.get(nameKey(race.race_name)) 
-    ?? (race.sport === 'hyrox' ? '/events/hyrox.webp' : /\bocean\s?man\b/i.test(race.race_name) ? '/events/oceanman.webp' : undefined)
+    ?? (race.sport === 'hyrox' ? '/events/hyrox.webp' : /\byoddha race\b/i.test(race.race_name) ? '/events/yoddha.webp' : /\bocean\s?man\b/i.test(race.race_name) ? '/events/oceanman.webp' : undefined)
 }
 
 /** Every day of a multi-day event, so people can pick the one they race on. */

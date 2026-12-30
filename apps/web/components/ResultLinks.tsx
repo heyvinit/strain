@@ -75,7 +75,7 @@ async function readLink(url: string): Promise<{ data?: RaceData; problem?: strin
     const json = await res.json()
     if (json.success && json.data) return { data: json.data }
     return {
-      problem: json.isLeaderboardPage
+      problem: json.hint ? json.hint : json.isLeaderboardPage
         ? 'This link shows everyone’s results and we couldn’t find your name on it.'
         : `We couldn’t read this one from ${site(url)}.`,
     }
@@ -203,7 +203,7 @@ export default function ResultLinks({ onAdded, onBack }: {
           <p id="result-links-help" aria-live="polite" className="mt-3 text-xs text-[#666]">
             {found.length > MOST ? `We’ll read the first ${MOST} of your ${found.length} links. Add the rest after.`
               : text.trim() && !links.length ? 'That doesn’t look like a link to a result yet.'
-              : 'Add one link or many, up to 30 at a time. Works with Racetik, mysamay, iFinish, Hyrox, NYRR and more.'}
+              : 'Add one link or many, up to 30 at a time. Works with Racetik, mysamay, iFinish, Hyrox, Yoddha, NYRR and more.'}
           </p>
         </div>
         <div className="flex gap-2">

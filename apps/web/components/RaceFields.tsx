@@ -1,8 +1,9 @@
 'use client'
 
-const SPORTS = [
+export const SPORTS = [
   { key: 'running',   label: 'Running',    icon: '🏃' },
   { key: 'hyrox',     label: 'Hyrox',      icon: '🏋️' },
+  { key: 'hybrid',    label: 'Hybrid race', icon: '🔥' },
   { key: 'triathlon', label: 'Triathlon',  icon: '🏁' },
   { key: 'swimming',  label: 'Swimming',  icon: '🏊' },
   { key: 'ocr',       label: 'OCR',        icon: '💪' },
@@ -24,6 +25,12 @@ export const SPORT_DISTANCES: Record<SportKey, { label: string; value: string }[
     { label: 'Singles', value: 'Singles' },
     { label: 'Doubles', value: 'Doubles' },
     { label: 'Pro', value: 'Pro' },
+    { label: 'Relay', value: 'Relay' },
+    { label: 'Other', value: 'Other' },
+  ],
+  hybrid: [
+    { label: 'Singles', value: 'Singles' },
+    { label: 'Doubles', value: 'Doubles' },
     { label: 'Relay', value: 'Relay' },
     { label: 'Other', value: 'Other' },
   ],
@@ -123,7 +130,7 @@ export function DistancePicker({ sport, value, customValue, onSelect, onCustom }
   return (
     <div>
       <label className="text-xs font-semibold block mb-1.5" style={{ color: '#666' }}>
-        {sport === 'hyrox' ? 'Format' : sport === 'triathlon' ? 'Distance / Format' : 'Distance'}
+        {sport === 'hyrox' || sport === 'hybrid' ? 'Format' : sport === 'triathlon' ? 'Distance / Format' : 'Distance'}
       </label>
       <div className="flex flex-wrap gap-2 mb-2">
         {options.map(d => (

@@ -4,7 +4,7 @@ import { auth } from '@/auth'
 import { supabaseAdmin } from '@/lib/supabase'
 import type { DbUserRace } from '@/lib/supabase'
 import { recalcPBs } from '@/lib/pb'
-import { distanceMeters } from '@/lib/races'
+import { distanceMeters, SPORT_LABELS } from '@/lib/races'
 import type { RaceData } from '@/lib/types'
 
 async function getOwner(raceId: string, userId: string) {
@@ -87,7 +87,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       category_position: categoryPosition ?? null,
       category: category ?? null,
       status: status || undefined,
-      sport: ['running','hyrox','triathlon','swimming','ocr','cycling','other'].includes(sport) ? sport : undefined,
+      sport: Object.hasOwn(SPORT_LABELS, String(sport)) ? sport : undefined,
       country: country ?? null,
       result_url: result_url !== undefined ? (result_url || null) : undefined,
     })
