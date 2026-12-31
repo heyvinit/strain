@@ -85,6 +85,9 @@ export function parseText(rawLines: string[], url: string, headings: string[] = 
     .replace(/(?<![\d:.])(\d{1,2})\s*(?:h|hrs?|hours?)\s*:?\s*(\d{1,2})\s*(?:m|mins?|minutes?)\s*:?\s*(\d{1,2})\s*(?:s|secs?|seconds?)\b/gi,
       (_, h, m, s) => `${h}:${m.padStart(2, '0')}:${s.padStart(2, '0')}`)
     .replace(/(?<![\d:])([1-5]\d):([0-5]\d)[.,]\d{1,3}\b/g, '0:$1:$2')
+    // "01:28:24:257" and a pace of "4 Minute 12 Second"
+    .replace(/(?<![\d:])(\d{1,2}:[0-5]\d:[0-5]\d):\d{3}\b/g, '$1')
+    .replace(/(?<![\d:.])(\d{1,2}) ?min(?:ute)?s? (\d{1,2}) ?sec(?:ond)?s?\b/gi, (_, m, s) => `${m}:${s.padStart(2, '0')}`)
     .split(/[\n\t]/)
     .map(l => l.replace(/\s+/g, ' ').trim())
     .filter(Boolean)
@@ -140,7 +143,7 @@ export function parseText(rawLines: string[], url: string, headings: string[] = 
   if (!netTime) return null
 
   const rankOf = (label: RegExp) => {
-    const hit = valueOf(label, /^\D{0,3}(\d{1,6}(?:\s*(?:\/|of)\s*\d{1,6})?)(?:st|nd|rd|th)?\b(?!:)/i)
+    const hit = valueOf(label, /^\D{0,3}(\d{1,6}(?:\s*(?:\/|of)\s*\d{1,6})?)(?:st|nd|rd|th)?\b(?![:.]\d)/i, /speed|pace|time/i)
     if (!hit) return undefined
     if (/\/|of/i.test(hit.value)) return hit.value.replace(/\s*(\/|of)\s*/i, ' / ')
     // Value-first pages stack them: 1281, 2062, "Overall"
@@ -220,7 +223,7 @@ export function parseText(rawLines: string[], url: string, headings: string[] = 
     netTime,
     gunTime: gunTime && gunTime !== netTime ? gunTime : undefined,
     pace,
-    overallPosition: rankOf(/^(overall(?: rank| place| position)?|rank \(m\/w\)|rank|place|position)\s*:?\s*/i),
+    overallPosition: rankOf(/^(over ?all(?: rank| place| position)?|rank \(m\/w\)|rank|place|position)\s*:?\s*/i),
     categoryPosition: rankOf(/^(age group(?: rank| place| \(.*\))|category (?:rank|place|position)|division (?:rank|place)|rank \(ag\))\s*:?\s*/i),
     category,
     sport,

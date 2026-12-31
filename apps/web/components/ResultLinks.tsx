@@ -7,6 +7,7 @@ import type { RaceData } from '@/lib/types'
 import { distanceMeters } from '@/lib/races'
 import { DistancePicker, Field, SPORT_DISTANCES, SportPicker } from './RaceFields'
 import type { SportKey } from './RaceFields'
+import { closedSite, fromLink } from '@/lib/results/from-link'
 
 /** Each link can open a browser on the server, so only a few are read at a time. */
 const AT_ONCE = 3
@@ -38,17 +39,6 @@ export function linksIn(text: string): string[] {
   return [...new Set(links)]
 }
 
-/** A race name spelled out in the link, such as /sydney-marathon-2026/. Ignores codes and ids. */
-function nameFromUrl(url: string): string {
-  try {
-    const words = new URL(url).pathname.split('/')
-      .find(s => /^[a-z]{2,}([-_+][a-z0-9]+)+$/i.test(s) && /marathon|run|race|triathlon|hyrox|half|ultra/i.test(s))
-    return words ? words.replace(/[-_+]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : ''
-  } catch {
-    return ''
-  }
-}
-
 const site = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url } }
 export const sameLink = (url: string) => url.trim().replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`)
@@ -65,6 +55,8 @@ function missing(item: Item): string[] {
 }
 
 async function readLink(url: string): Promise<{ data?: RaceData; problem?: string }> {
+  const closed = closedSite(url)
+  if (closed) return { problem: `${closed} doesn’t let other apps read results.` }
   try {
     const res = await fetch('/api/scrape', {
       method: 'POST',
@@ -127,13 +119,14 @@ export default function ResultLinks({ onAdded, onBack }: {
       for (let url = queue.shift(); url; url = queue.shift()) {
         change(url, { state: 'reading' })
         const { data, problem } = await readLink(url)
+        const known = fromLink(url)
         change(url, data
           ? {
               state: 'read', data, raceName: data.raceName, raceDate: data.raceDate,
               distance: data.distance, netTime: data.netTime,
               sport: data.sport && data.sport in SPORT_DISTANCES ? data.sport as SportKey : 'running',
             }
-          : { state: 'unread', problem: problem ?? '', raceName: nameFromUrl(url) })
+          : { state: 'unread', problem: problem ?? '', raceName: known.raceName, distance: known.distance, data: known.bibNumber ? { bibNumber: known.bibNumber } : {} })
         if (links.length === 1) setOpen(url)
       }
     }

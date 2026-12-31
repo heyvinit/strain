@@ -8,12 +8,14 @@ import AthletePage from '@/components/AthletePage'
 import { Button, ButtonLink } from '@/components/base/buttons/button'
 import { computePassportStats, passportUser } from '@/components/PassportCard'
 import PassportFlip from '@/components/PassportFlip'
+import FeaturedAthletes from '@/components/FeaturedAthletes'
 import NextRace from '@/components/NextRace'
 import RaceFinder from '@/components/RaceFinder'
 import RaceList from '@/components/RaceList'
 import StickyStart from '@/components/StickyStart'
 import { LinkButtons } from '@/components/ProfileLinks'
 import { DEMO_USER, demoRaces } from '@/lib/demo'
+import { featuredAthletes } from '@/lib/featured'
 import { suggestedEvents } from '@/lib/events'
 import { parseLinks, socialKind } from '@/lib/links'
 import { qrToSvg } from '@/lib/qr'
@@ -32,7 +34,7 @@ export default async function LandingPage() {
   if (session) redirect('/dashboard')
 
   const races = demoRaces()
-  const qrSvg = await qrToSvg('https://myrace.fyi/demo', '#0a0a0a')
+  const [qrSvg, athletes] = await Promise.all([qrToSvg('https://myrace.fyi/demo', '#0a0a0a'), featuredAthletes()])
 
   return (
     <div className="min-h-dvh overflow-x-clip bg-background-full text-text-primary">
@@ -66,6 +68,13 @@ export default async function LandingPage() {
             </div>
           </div>
         </section>
+
+        {athletes.length > 0 && (
+          <section className="mx-auto max-w-[1160px] pt-2 pb-12 sm:pb-20">
+            <h2 className={`${H2} mb-6 px-5 sm:mb-8`}>Already racing with it</h2>
+            <FeaturedAthletes athletes={athletes} />
+          </section>
+        )}
 
         <section className="mx-auto max-w-[1160px] px-2 sm:px-5">
           <div className="grid gap-8 rounded-[32px] bg-background-secondary-default px-4 py-8 sm:p-10 lg:grid-cols-2 lg:gap-16 lg:p-14">

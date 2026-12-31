@@ -51,7 +51,8 @@ function cleanRaceData(data: RaceData): RaceData {
     // The date field on the add screen only accepts YYYY-MM-DD
     raceDate: toIsoDate(data.raceDate),
     runnerName: data.runnerName.trim(),
-    bibNumber: data.bibNumber ? extractNumber(data.bibNumber) : '',
+    // Every bib has a number in it. Without one, a name or heading was picked up by mistake
+    bibNumber: /\d/.test(data.bibNumber ?? '') ? extractNumber(data.bibNumber) : '',
     netTime: data.netTime ? extractTime(data.netTime) : '',
     gunTime: data.gunTime ? extractTime(data.gunTime) : undefined,
     pace: data.pace ? extractPace(data.pace) : undefined,
